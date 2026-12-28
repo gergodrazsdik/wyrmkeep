@@ -3,7 +3,7 @@
 // from its names to this one's.
 import { readFileSync } from "node:fs";
 import { compileFunction } from "node:vm";
-import type { Board, Direction, Flaw, Group, Level, Puzzle, Step, Twist } from "../../src/engine/index.ts";
+import type { Board, Direction, Flaw, Group, Level, Puzzle, ShapeName, Step, Twist } from "../../src/engine/index.ts";
 
 interface OldGroup {
   kind: "row" | "col" | "room" | "rune" | "owl";
@@ -42,6 +42,7 @@ export interface OldPuzzle {
   owls: { c: number; dir: Direction }[];
   portals: [number, number][];
   mist?: number[];
+  shapes: { name: ShapeName; room: number }[];
 }
 interface Prototype {
   caster: (level: Level, seed: number, charms?: string[]) => () => OldPuzzle | null;
@@ -75,15 +76,16 @@ export function fromPrototype(old: OldPuzzle): Puzzle {
     lanterns: old.owls.map(({ c, dir }) => ({ cell: c, direction: dir })),
     portals: old.portals,
     fog: old.mist ?? [],
+    shapes: old.shapes.map(({ name, room }) => ({ name, chamber: room })),
   } satisfies Board & Puzzle;
 }
 
-/** The first puzzle of a level and seed, with these twists or the seed's own. */
-export function oldPuzzle(level: Level, seed: number, twists?: readonly Twist[]): OldPuzzle {
+/** The first puzzle of a level and seed, with these twists or the seed's own, and how many tries it took. */
+export function oldPuzzle(level: Level, seed: number, twists?: readonly Twist[]): [OldPuzzle, attempts: number] {
   const cast = prototype.caster(level, seed, twists?.map(oldTwist));
-  for (let i = 0; i < 20_000; i++) {
+  for (let attempts = 1; attempts <= 20_000; attempts++) {
     const puzzle = cast();
-    if (puzzle) return puzzle;
+    if (puzzle) return [puzzle, attempts];
   }
   throw new Error(`no ${level} puzzle for seed ${seed}`);
 }

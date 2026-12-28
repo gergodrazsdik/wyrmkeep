@@ -11,7 +11,7 @@ Next free IDs: T-0014, F-0002, Q-0002, MT-0002.
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
 - The maintainer steps below, then T-0004
-- T-0006, then T-0007 and T-0008
+- T-0007, then T-0008
 
 ## Maintainer steps
 
@@ -40,7 +40,7 @@ Done when a pull request gets a preview address and `main` deploys a placeholder
 Done when the port gives the prototype's puzzles for the same seeds and every level passes its tests.
 
 - [x] T-0005 Port the rules, twists, techniques, solver and grader to TypeScript modules in `src/engine/`, with a parity test against the prototype. Done 2026-12-28, [#6](https://github.com/gergodrazsdik/wyrmkeep/pull/6)
-- [ ] T-0006 Port the generator and the room shapes; the generator version; the recorded seed list
+- [x] T-0006 Port the generator and the room shapes; the generator version; the recorded seed list. Done 2026-12-28, [#8](https://github.com/gergodrazsdik/wyrmkeep/pull/8)
 - [ ] T-0007 Engine tests: a position per technique, batches per level, twist and pair of twists, hint-only playthroughs
 - [ ] T-0008 `src/worker/`: the protocol, slices, making the next puzzle ahead
 

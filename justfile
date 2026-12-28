@@ -131,6 +131,12 @@ build:
 test *args:
     pnpm test {{ args }}
 
+# Record the seed list again (tests/engine/recorded-seeds.json); only together with a raised GENERATOR_VERSION
+[group('dev')]
+record-seeds:
+    RECORD_SEEDS=1 pnpm exec vitest run tests/engine/seeds.test.ts
+    pnpm exec prettier --write tests/engine/recorded-seeds.json
+
 # Run the browser smoke tests (Playwright) against the production build
 [group('dev')]
 e2e *args:

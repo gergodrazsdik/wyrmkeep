@@ -27,3 +27,6 @@ export function shuffle<T>(list: T[], random: Random): T[] {
   }
   return list;
 }
+
+/** One item of a list that isn't empty. */
+export const pick = <T>(list: readonly T[], random: Random): T => at(list, (random() * list.length) | 0);

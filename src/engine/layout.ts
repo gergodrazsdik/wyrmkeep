@@ -4,6 +4,7 @@
 import { around, columnOf, neighbours, rowOf, ray, reachTable } from "./geometry";
 import { at, range } from "./list";
 import type { Board, Direction } from "./puzzle";
+import type { Twist } from "./rules";
 
 interface Cells {
   id: number;
@@ -72,29 +73,49 @@ function twinsOf(board: Board): Map<number, number> {
   return new Map(pairs.sort(([a], [b]) => a - b));
 }
 
+const linesBySize = new Map<number, { rows: readonly Line[]; columns: readonly Line[] }>();
+
+/** The rows and columns are the same on every board of a size, so they are kept. */
+function linesOf(size: number) {
+  let lines = linesBySize.get(size);
+  if (!lines) {
+    const make = (kind: Line["kind"], cellOf: (id: number, i: number) => number) =>
+      range(size).map((id): Line => {
+        const cells = range(size).map((i) => cellOf(id, i));
+        return { kind, id, cells, set: new Set(cells) };
+      });
+    lines = { rows: make("row", (r, c) => r * size + c), columns: make("column", (c, r) => r * size + c) };
+    linesBySize.set(size, lines);
+  }
+  return lines;
+}
+
+const openGuardsByReach = new WeakMap<object, readonly ReadonlySet<number>[]>();
+
+/** What a dragon on each square rules out before the chambers count: its reach, its row and its column. */
+function openGuards(size: number, twists: readonly Twist[]): readonly ReadonlySet<number>[] {
+  const reach = reachTable(size, twists);
+  let guards = openGuardsByReach.get(reach);
+  if (!guards) {
+    const { rows, columns } = linesOf(size);
+    guards = reach.map((reached, cell) => {
+      const lines = [...at(rows, rowOf(cell, size)).cells, ...at(columns, columnOf(cell, size)).cells];
+      return new Set([...reached, ...lines].filter((other) => other !== cell));
+    });
+    openGuardsByReach.set(reach, guards);
+  }
+  return guards;
+}
+
+/** The generator prepares a board for every wall it moves, so this uses plain loops where it matters. */
 export function layoutOf(board: Board): Layout {
   const { size } = board;
   const area = size * size;
-  const fog = new Set(board.fog);
-  /** The square's chamber, as far as the player can see. */
-  const seen = (cell: number) => (fog.has(cell) ? undefined : at(board.chambers, cell));
+  const { rows, columns } = linesOf(size);
 
-  const line = (kind: Line["kind"], id: number, cells: number[]): Line => ({ kind, id, cells, set: new Set(cells) });
-  const rows = range(size).map((r) =>
-    line(
-      "row",
-      r,
-      range(size).map((c) => r * size + c),
-    ),
-  );
-  const columns = range(size).map((c) =>
-    line(
-      "column",
-      c,
-      range(size).map((r) => r * size + c),
-    ),
-  );
-
+  const visible: number[][] = range(Math.max(...board.chambers) + 1).map(() => []);
+  const inFog = new Set(board.fog);
+  for (let cell = 0; cell < area; cell++) if (!inFog.has(cell)) at(visible, at(board.chambers, cell)).push(cell);
   const chamber = (id: number, cells: readonly number[], foggy: boolean): Chamber => ({
     kind: "chamber",
     id,
@@ -102,27 +123,16 @@ export function layoutOf(board: Board): Layout {
     set: new Set(cells),
     foggy,
   });
-  const chambers = range(Math.max(...board.chambers) + 1).map((id) =>
-    chamber(
-      id,
-      range(area).filter((cell) => seen(cell) === id),
-      false,
-    ),
-  );
+  const chambers = visible.map((cells, id) => chamber(id, cells, false));
+  const chamberOf = range(area).map((cell) => (inFog.has(cell) ? undefined : at(chambers, at(board.chambers, cell))));
   // A square in the fog could belong to any chamber that borders it.
-  const borders = new Set([...fog].flatMap((cell) => neighbours(cell, size)).map(seen));
-  const homes = chambers.map((c) => (borders.has(c.id) ? chamber(c.id, [...c.cells, ...fog], true) : c));
+  const borders = new Set(board.fog.flatMap((cell) => neighbours(cell, size)).map((cell) => chamberOf[cell]));
+  const homes = chambers.map((c) => (borders.has(c) ? chamber(c.id, [...c.cells, ...board.fog], true) : c));
 
-  const reach = reachTable(size, board.twists);
-  const guards = range(area).map((cell) => {
-    const guarded = new Set([
-      ...at(reach, cell),
-      ...at(rows, rowOf(cell, size)).cells,
-      ...at(columns, columnOf(cell, size)).cells,
-    ]);
-    const id = seen(cell);
-    if (id !== undefined) for (const other of at(chambers, id).cells) guarded.add(other);
-    guarded.delete(cell);
+  const guards = openGuards(size, board.twists).map((open, cell) => {
+    const guarded = new Set(open);
+    const own = chamberOf[cell];
+    if (own) for (const other of own.cells) if (other !== cell) guarded.add(other);
     return guarded;
   });
 
@@ -142,7 +152,7 @@ export function layoutOf(board: Board): Layout {
     columns,
     chambers,
     homes,
-    chamberOf: range(area).map((cell) => chambers.find((c) => c.set.has(cell))),
+    chamberOf,
     fog: board.fog,
     units: [...chambers, ...rows, ...columns],
     guards,
