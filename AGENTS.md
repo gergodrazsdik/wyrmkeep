@@ -16,7 +16,7 @@ Where the truth lives:
 - [docs/prototype/](docs/prototype/README.md): the playable prototype, the reference for rules, effects and look.
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 
-**Milestone 1 (the pipeline) waits for its first deploy, and milestone 2 (the engine) is in progress.** The brief and this file describe the finished game; the tracker says what exists.
+**The pipeline (milestone 1) and the engine (milestone 2) are done, and the play screen (milestone 3) is in progress.** The site still shows a placeholder page. The brief and this file describe the finished game; the tracker says what exists.
 
 ## Layout
 
@@ -105,6 +105,7 @@ Use `just`; `just --list` describes every recipe.
 | `just record-seeds` | Records the seed list again, only together with a raised generator version |
 | `just screens` | Screenshots at the design's viewports into `artifacts/screens/` |
 | `just format` | Formats the app's code and config (Prettier) |
+| `just silhouettes` | Draws the silhouettes again (`src/assets/silhouettes.ts`), after a change to `art/silhouettes.py`; needs [uv](https://docs.astral.sh/uv/) |
 | `just prototype` | Rebuilds the prototype's page from its sources |
 | `just claude` | Starts Claude Code as the session `wyrmkeep` |
 

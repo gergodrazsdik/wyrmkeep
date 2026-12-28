@@ -152,6 +152,11 @@ screens *args:
 format:
     pnpm run format
 
+# Draw the silhouettes again (src/assets/silhouettes.ts) with art/silhouettes.py; needs uv
+[group('dev')]
+silhouettes:
+    uv run --script art/silhouettes.py
+
 # Rebuild docs/prototype/index.html from its sources
 [group('dev')]
 prototype:
