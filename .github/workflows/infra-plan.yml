@@ -38,11 +38,16 @@ jobs:
         with:
           fetch-depth: 0 # the diff against the base
           persist-credentials: false
-      - name: Decide whether to plan
-        id: decide
+      # A step of its own, so that a failing git diff fails the check instead of reading as "nothing
+      # changed". --no-renames lists a moved file's old path too; -z keeps unusual names unquoted.
+      - name: List the changed files
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git diff --name-only --no-renames -z "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/changed-files"
+      - name: Decide whether to plan
+        id: decide
+        env:
           # Forks get no secrets; a repository without a bootstrap has nothing to plan against.
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
           BOOTSTRAPPED: ${{ vars.TF_STATE_RESOURCE_GROUP != '' }}
@@ -52,7 +57,7 @@ jobs:
             reason="A pull request from a fork gets no credentials, so no plan."
           elif [ "$BOOTSTRAPPED" != true ]; then
             reason="No bootstrap yet (no TF_STATE_RESOURCE_GROUP variable), so no plan."
-          elif ! git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -E "$paths" >/dev/null; then
+          elif ! grep -qzE "$paths" "$RUNNER_TEMP/changed-files"; then
             reason="Nothing a plan reads changed (infra/app, the plan scripts, the tools), so no plan."
           else
             reason="Infrastructure changes: the plan waits for approval in the \`plan\` environment. Approve it after reading this pull request, workflows and scripts included."
