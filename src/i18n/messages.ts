@@ -132,6 +132,8 @@ const en = {
   "play.hint": "Hint",
   "play.dots": "Mark guarded squares with a dot",
   "play.effects": "Fire, smoke and movement",
+  "play.volumeEffects": "Sound effects",
+  "play.volumeAmbience": "Background sounds",
   "play.casting": "Casting a new puzzle.",
   "play.castingNote": "{count} castles thrown away so far. Most are too easy, too hard, or their twists add nothing.",
   "play.failed": "The puzzle couldn’t be made. Try again.",
@@ -310,6 +312,8 @@ const hu: Catalogue = {
   "play.hint": "Tipp",
   "play.dots": "Az őrzött mezők jelölése ponttal",
   "play.effects": "Tűz, füst és mozgás",
+  "play.volumeEffects": "Hanghatások",
+  "play.volumeAmbience": "Háttérhangok",
   "play.casting": "Készül az új feladvány.",
   "play.castingNote":
     "Eddig {count} várat dobtunk el. A legtöbb túl könnyű, túl nehéz, vagy a különlegességei semmit sem adnak hozzá.",

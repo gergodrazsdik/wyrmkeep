@@ -169,6 +169,11 @@ carving:
 marks:
     uv run --script art/marks.py
 
+# Make the sounds again (src/assets/sounds/); needs uv and ffmpeg
+[group('dev')]
+sounds:
+    uv run --script art/sounds.py
+
 # Rebuild docs/prototype/index.html from its sources
 [group('dev')]
 prototype:

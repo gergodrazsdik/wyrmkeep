@@ -56,7 +56,7 @@ Done when nothing the prototype does is missing and the board has its sounds.
 - [x] F-0002 The browser tests counted 49 squares on a random first puzzle, but one with the knight's jump has 64. It failed the build of #14 on `main`. Fixed 2026-12-28 with a fixed seed, [#15](https://github.com/gergodrazsdik/wyrmkeep/pull/15)
 - [~] T-0012 `src/effects/`: the living board: fire, smoke, fog, portals, light, the wraith and moving dragons. [#16](https://github.com/gergodrazsdik/wyrmkeep/pull/16). Still to do: measure it on a real phone
 - [~] T-0015 `src/effects/`: above the board: the painted sky, castle and 3D dragon, the ivy and the moving carvings. [#17](https://github.com/gergodrazsdik/wyrmkeep/pull/17). Still to do: measure it on a real phone
-- [ ] T-0013 `src/audio/`: ambient sound and sound effects. Samples for the maintainer first (Q-0001)
+- [~] T-0013 `src/audio/`: ambient sound and sound effects, each with a volume. [#18](https://github.com/gergodrazsdik/wyrmkeep/pull/18). Still to do: the maintainer's verdict on the samples (Q-0001)
 
 Milestones 4 and 5 get their tasks when milestone 3 is under way.
 

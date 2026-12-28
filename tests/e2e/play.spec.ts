@@ -164,3 +164,24 @@ test("the sky is painted, and stands still with reduced motion", async ({ page }
   await page.waitForTimeout(300);
   expect(await frame()).toBe(before);
 });
+
+test("sound waits for the first press, then loads", async ({ page }) => {
+  const loaded: string[] = [];
+  const errors: string[] = [];
+  page.on("response", (response) => {
+    if (response.ok() && response.url().endsWith(".mp3")) loaded.push(new URL(response.url()).pathname);
+  });
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  await open(page);
+  // With the background off, only the effects load.
+  await page.getByLabel("Background sounds").fill("0");
+  expect(loaded).toEqual([]);
+  await page.locator(`[data-square="${await freeRun(page)}"]`).click();
+  await expect.poll(() => loaded.length).toBe(10);
+  await page.getByLabel("Background sounds").fill("0.5");
+  await expect.poll(() => loaded.length).toBe(12);
+  expect(errors).toEqual([]);
+});
