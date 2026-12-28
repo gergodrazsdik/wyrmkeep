@@ -3,19 +3,14 @@
 <script lang="ts">
   import { SILHOUETTES, type Silhouette } from "../../assets/silhouettes";
   import type { Twist } from "../../engine";
-  import type { Volumes } from "../../audio/player";
   import type { Play } from "../../game/play.svelte";
   import type { Catalogue } from "../../i18n/messages";
 
   interface Props {
     play: Play;
     m: Catalogue;
-    dots: boolean;
-    /** Fire, smoke and movement. */
-    effects: boolean;
-    volumes: Volumes;
   }
-  let { play, m, dots = $bindable(), effects = $bindable(), volumes = $bindable() }: Props = $props();
+  const { play, m }: Props = $props();
 
   const SIGN: Partial<Record<Twist, Silhouette>> = {
     fire: "fire",
@@ -50,24 +45,6 @@
       </li>
     {/each}
   </ul>
-  <label><input type="checkbox" bind:checked={dots} />{m["play.dots"]}</label>
-  <label><input type="checkbox" bind:checked={effects} />{m["play.effects"]}</label>
-  <div class="volumes">
-    {#each ["effects", "ambience"] as const as each (each)}
-      <label for="volume-{each}">{m[each === "effects" ? "play.volumeEffects" : "play.volumeAmbience"]}</label>
-      <input
-        id="volume-{each}"
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
-        value={volumes[each]}
-        oninput={(event) => {
-          volumes = { ...volumes, [each]: event.currentTarget.valueAsNumber };
-        }}
-      />
-    {/each}
-  </div>
 </section>
 
 <style>
@@ -90,46 +67,12 @@
     width: 2.6rem;
     height: 2.6rem;
     padding: 0.42rem;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 28%, #5b2f73, #22102f 72%);
-    box-shadow:
-      inset 0 0 0 1.5px #d9a95166,
-      0 2px 4px #0005;
-    fill: #f1cd84;
+    fill: currentcolor;
   }
 
   .line {
     fill: none;
-    stroke: #f1cd84;
+    stroke: currentcolor;
     stroke-width: 8;
-  }
-
-  label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    cursor: pointer;
-  }
-
-  .volumes {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 1rem;
-    align-items: center;
-  }
-
-  input[type="range"] {
-    width: 100%;
-    height: 2.75rem;
-    margin: 0;
-    accent-color: var(--wine);
-  }
-
-  input[type="checkbox"] {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin: 0;
-    accent-color: var(--wine);
   }
 </style>

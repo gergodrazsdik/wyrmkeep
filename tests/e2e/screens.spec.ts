@@ -3,6 +3,7 @@
 // Run with `just screens`.
 import { fileURLToPath } from "node:url";
 import { test } from "@playwright/test";
+import { fixSeed } from "./helpers";
 
 const out = fileURLToPath(new URL("../../artifacts/screens", import.meta.url));
 
@@ -16,13 +17,27 @@ const viewports = [
 
 for (const locale of ["en-US", "hu-HU"]) {
   for (const { name, ...viewport } of viewports) {
-    test(`play at ${name} in ${locale}`, async ({ browser }) => {
+    test(`the screens at ${name} in ${locale}`, async ({ browser }) => {
       const context = await browser.newContext({ viewport, locale, deviceScaleFactor: 2 });
       const page = await context.newPage();
+      await fixSeed(page);
+      const shoot = async (screen: string) => {
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({ path: `${out}/${screen}-${name}-${locale.slice(0, 2)}.png`, fullPage: true });
+      };
+      await page.goto("/play?level=apprentice");
+      await page.locator("[data-square]").first().click();
+      await shoot("play");
+      await page.keyboard.press("p");
+      await shoot("paused");
       await page.goto("/");
-      await page.locator("[data-square]").first().waitFor();
-      await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `${out}/play-${name}-${locale.slice(0, 2)}.png`, fullPage: true });
+      await page.locator("a[href='/play']").waitFor();
+      await shoot("home");
+      await page.locator(".pane button").first().click();
+      await shoot("new");
+      await page.goto("/");
+      await page.locator(".pane button").last().click();
+      await shoot("settings");
       await context.close();
     });
   }

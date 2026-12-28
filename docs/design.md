@@ -18,6 +18,12 @@ It should look made, not drawn: stone, wood, smoke and light with depth, and nev
 - **Twists** are things in the scene: iron lanterns with a cone of light, a gothic tombstone for a runestone, a dark crowned smoke wraith, creeping fog, and portals as a purple and blue swirl with a deep centre.
 - **Particles** carry fire, smoke, embers and fog. They respect reduced motion and the setting that turns effects off.
 
+## Screens
+
+- **Home, the game and a pause share the keep.** The window holds the board, or a parchment with a menu in its place. A pause hides the board.
+- **New game and Settings are pages of the book:** a title on the night with the way back, and parchment under it. They lie over the screen they were opened from.
+- **A press on a level starts it.** Nothing else needs choosing.
+
 ## Tokens
 
 Defined as CSS custom properties in `src/styles/tokens.css`. There is one theme.

@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Around the game: the screens, the addresses, and the game that waits.
+import { expect, test, type Page } from "@playwright/test";
+import { fixSeed, violations } from "./helpers";
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const squares = (page: Page) => page.locator("[data-square]");
+
+test.beforeEach(async ({ page }) => {
+  await fixSeed(page);
+});
+
+/** Starts a novice puzzle from Home and rules out one square. Returns that square's label. */
+async function play(page: Page): Promise<string> {
+  await page.goto("/");
+  await button(page, "New game").click();
+  await page.getByRole("button", { name: /^Novice/ }).click();
+  await expect(squares(page)).toHaveCount(49);
+  const cell = page.locator('[data-square][aria-label$=", empty"]').first();
+  const label = (await cell.getAttribute("aria-label")) ?? "";
+  await cell.click();
+  return label.replace(/empty$/, "ruled out");
+}
+
+test("a game waits on Home after a reload", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Continue" })).toHaveCount(0);
+  expect(await violations(page)).toEqual([]);
+  const marked = await play(page);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Continue" })).toContainText("Novice");
+  await page.getByRole("link", { name: "Continue" }).click();
+  await expect(page.getByLabel(marked, { exact: true })).toBeVisible();
+  await button(page, "Undo").click();
+  await expect(page.getByLabel(marked, { exact: true })).toHaveCount(0);
+});
+
+test("the address is the puzzle's link", async ({ page }) => {
+  await play(page);
+  expect(new URL(page.url()).search).toMatch(/^\?p=1[0-9a-z]+$/);
+  const labels = () => squares(page).evaluateAll((all) => all.map((one) => one.ariaLabel?.replace(/, [^,]*$/, "")));
+  const before = await labels();
+  await page.evaluate(() => {
+    localStorage.clear();
+  });
+  await page.goto(page.url());
+  await expect(squares(page)).toHaveCount(49);
+  expect(await labels()).toEqual(before);
+});
+
+test("a link from another version of the generator says so", async ({ page }) => {
+  await page.goto("/play?p=20");
+  await expect(page.getByText("This link is from another version")).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+  await page.getByRole("link", { name: "New puzzle of this level" }).click();
+  await expect(squares(page)).toHaveCount(49);
+});
+
+test("an address without a puzzle or a saved game asks for the level", async ({ page }) => {
+  await page.goto("/play");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("New game");
+  expect(await violations(page)).toEqual([]);
+  await page.getByRole("button", { name: /^Apprentice/ }).click();
+  await expect(squares(page)).toHaveCount(64, { timeout: 15_000 });
+  await expect(page).toHaveTitle("Apprentice puzzle · Wyrmkeep");
+});
+
+test("a pause hides the board and stops the clock", async ({ page }) => {
+  await play(page);
+  await button(page, "Pause").click();
+  await expect(squares(page)).toHaveCount(0);
+  await expect(button(page, "Resume")).toBeFocused();
+  expect(await violations(page)).toEqual([]);
+  const time = await page.getByRole("timer").textContent();
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole("timer")).toHaveText(time ?? "");
+  await page.keyboard.press("p");
+  await expect(squares(page)).toHaveCount(49);
+  await expect(button(page, "Pause")).toBeFocused();
+});
+
+test("the solution can be shown, which ends the game", async ({ page }) => {
+  await play(page);
+  await button(page, "Pause").click();
+  await button(page, "Show the solution").click();
+  await expect(page.getByText("7 of 7 dragons placed")).toBeVisible();
+  await expect(page.getByText("The game ended without a score.")).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Continue" })).toHaveCount(0);
+});
+
+test("settings are kept, and the back button closes them", async ({ page }) => {
+  await play(page);
+  await button(page, "Pause").click();
+  await button(page, "Settings").click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  expect(await violations(page)).toEqual([]);
+  await page.getByLabel("Mark guarded squares with a dot").uncheck();
+  await button(page, "Magyar").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Beállítások");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hu");
+  await page.goBack();
+  await expect(squares(page)).toHaveCount(49);
+  await expect(button(page, "Tipp")).toBeVisible();
+  await page.goto("/");
+  await button(page, "Beállítások").click();
+  await expect(page.getByLabel("Az őrzött mezők jelölése ponttal")).not.toBeChecked();
+});

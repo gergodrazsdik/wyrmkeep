@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playing in the browser: by touch or mouse, by keyboard, and with hints to the end.
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fixSeed } from "./seed";
+import { fixSeed, settle, violations } from "./helpers";
 
 /** Opens the page and waits for its first puzzle. */
 async function open(page: Page): Promise<void> {
   await fixSeed(page);
-  await page.goto("/");
+  await page.goto("/play?level=novice");
   await expect(page.locator("[data-square]")).toHaveCount(49);
 }
 
@@ -18,11 +17,6 @@ async function freeRun(page: Page): Promise<number> {
   const labels = await page.locator("[data-square]").evaluateAll((all) => all.map((one) => one.ariaLabel ?? ""));
   const free = labels.map((label) => /, empty$/.test(label) && !label.includes("portal"));
   return free.findIndex((_, cell) => cell % 7 < 5 && free[cell] && free[cell + 1] && free[cell + 2]);
-}
-
-async function violations(page: Page): Promise<string[]> {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  return violations.map((violation) => `${violation.id}: ${violation.help}`);
 }
 
 test("a tap rules a square out, a second places a dragon, a third clears it", async ({ page }) => {
@@ -111,13 +105,6 @@ test("Check marks a mistake, and a hint says so for free", async ({ page }) => {
   await expect(page.getByRole("timer")).toHaveText(/^00:/);
 });
 
-test("a level can be picked", async ({ page }) => {
-  await open(page);
-  await page.getByRole("button", { name: "Apprentice" }).click();
-  await page.getByRole("button", { name: "Cast", exact: true }).click();
-  await expect(page.locator("[data-square]")).toHaveCount(64, { timeout: 15_000 });
-});
-
 test("a dragon comes alive on the canvas", async ({ page }) => {
   await open(page);
   const over = page.locator(".stage canvas.over");
@@ -135,7 +122,10 @@ test("a dragon comes alive on the canvas", async ({ page }) => {
     )
     .toBeGreaterThan(500);
   // Turned off, the still picture takes its place.
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
   await page.getByLabel("Fire, smoke and movement").uncheck();
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(over).toHaveCount(0);
   await expect(page.locator("[data-square] .dragon")).toHaveCount(1);
 });
@@ -145,7 +135,6 @@ test("with reduced motion the effects stay off and don't load", async ({ page })
   page.on("request", (request) => loaded.push(new URL(request.url()).pathname));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
-  await expect(page.getByLabel("Fire, smoke and movement")).not.toBeChecked();
   await page.locator(`[data-square="${await freeRun(page)}"]`).focus();
   await page.keyboard.press("d");
   await expect(page.locator("[data-square] .dragon")).toHaveCount(1);
@@ -175,12 +164,14 @@ test("sound waits for the first press, then loads", async ({ page }) => {
     if (message.type() === "error") errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(error.message));
-  await open(page);
   // With the background off, only the effects load.
-  await page.getByLabel("Background sounds").fill("0");
+  await settle(page, { ambienceVolume: 0 });
+  await open(page);
   expect(loaded).toEqual([]);
   await page.locator(`[data-square="${await freeRun(page)}"]`).click();
   await expect.poll(() => loaded.length).toBe(10);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
   await page.getByLabel("Background sounds").fill("0.5");
   await expect.poll(() => loaded.length).toBe(12);
   expect(errors).toEqual([]);

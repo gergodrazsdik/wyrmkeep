@@ -67,8 +67,8 @@ Done when nothing the prototype does is missing and the board has its sounds.
 Done when a solved puzzle shows in best times after a reload.
 
 - [~] T-0016 `src/storage/`, saving, scoring and share codes ([ADR 0002](adr/0002-share-codes.md)), without a screen. [#19](https://github.com/gergodrazsdik/wyrmkeep/pull/19)
-- [ ] T-0017 The addresses, Home, new game and settings, with the game saved and resumed
-- [ ] T-0018 Paused, solved and best times
+- [~] T-0017 The addresses, Home, new game, settings and pause, with the game saved and resumed. [#20](https://github.com/gergodrazsdik/wyrmkeep/pull/20)
+- [ ] T-0018 Solved and best times
 - [ ] T-0019 How to play, and sharing a puzzle or the game
 
 Milestone 5 gets its tasks when milestone 4 is under way.

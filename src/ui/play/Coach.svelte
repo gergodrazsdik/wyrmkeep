@@ -28,12 +28,16 @@
 <div class="coach" aria-live="polite">
   {#if casting?.failed}
     <p><b>{m["play.failed"]}</b></p>
+    <button class="button main" onclick={next}>{m["play.again"]}</button>
   {:else if casting || !play}
     <p><b>{m["play.casting"]}</b></p>
     {#if casting && casting.attempt > 1}
       <!-- Only for the eyes: it changes too often to be read out. -->
       <p class="quiet" aria-hidden="true">{fill(m["play.castingNote"], { count: casting.attempt - 1 })}</p>
     {/if}
+  {:else if play.revealed}
+    <p><b>{m["play.revealed"]}</b></p>
+    <button class="button main" onclick={next}>{m["play.next"]}</button>
   {:else if play.solved}
     <p><b>{m["play.solved"]}</b> {solvedText}</p>
     <button class="button main" onclick={next}>{m["play.next"]}</button>

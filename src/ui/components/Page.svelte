@@ -1,0 +1,51 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- A page of the book: a title with the way back, and sheets of parchment under it. -->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import { prefs } from "../prefs.svelte";
+  import { router } from "../router.svelte";
+  import Icon from "./Icon.svelte";
+
+  const { title, children }: { title: string; children: Snippet } = $props();
+</script>
+
+<main>
+  <header>
+    <button
+      class="round"
+      aria-label={prefs.m["nav.back"]}
+      onclick={() => {
+        router.back();
+      }}
+    >
+      <Icon name="back" />
+    </button>
+    <h1>{title}</h1>
+  </header>
+  {@render children()}
+</main>
+
+<style>
+  main {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem 1rem 2.5rem;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  h1 {
+    margin: 0;
+    font: 700 2.4rem/1 var(--title);
+  }
+
+  h1:focus {
+    outline: none;
+  }
+</style>

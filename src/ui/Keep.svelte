@@ -2,15 +2,18 @@
 <!-- The window: the night sky with the title, the carved oak frame, and the board in it. -->
 <script lang="ts">
   import { untrack, type Snippet } from "svelte";
-  import type { KeepEffects } from "../../effects/keep";
-  import type { Changes } from "../../game/changes";
-  import frame from "../../assets/carving/frame.webp";
-  import castle from "../../assets/castle.svg";
-  import type { Catalogue } from "../../i18n/messages";
-  import { PARTS, WINDOWS } from "../../assets/frame";
+  import type { KeepEffects } from "../effects/keep";
+  import type { Changes } from "../game/changes";
+  import frame from "../assets/carving/frame.webp";
+  import castle from "../assets/castle.svg";
+  import type { Catalogue } from "../i18n/messages";
+  import { PARTS, WINDOWS } from "../assets/frame";
 
   interface Props {
     m: Catalogue;
+    /** The screen's heading, for screen readers. */
+    title: string;
+    /** Rows and columns to letter and number; 0 for none. */
     size: number;
     /** What paints the sky and the ivy. Until it is there, a simpler sky stands in. */
     effects: typeof KeepEffects | undefined;
@@ -20,7 +23,7 @@
     move: Changes | undefined;
     children: Snippet;
   }
-  const { m, size, effects, moving, move, children }: Props = $props();
+  const { m, title, size, effects, moving, move, children }: Props = $props();
 
   const lines = $derived(Array.from({ length: size }, (_, i) => i));
 
@@ -94,7 +97,7 @@
     <text class="edge" x="288" y="202">{m["app.name"]}</text>
     <text x="288" y="202">{m["app.name"]}</text>
   </svg>
-  <h1>{m["app.name"]}</h1>
+  <h1>{title}</h1>
   <img class="frame" src={frame} alt="" width="1361" height="1792" />
   {#if !alive}
     <svg class="parts" viewBox="0 0 600 244" aria-hidden="true">

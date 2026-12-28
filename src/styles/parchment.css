@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* What every sheet of parchment shares: the page, its text and its buttons. */
-.leaf {
+.leaf,
+.pane {
   display: grid;
   gap: 0.8rem;
   padding: 1rem 1.1rem 1.15rem;
@@ -15,22 +16,74 @@
   color: var(--ink);
 }
 
-.leaf :is(h2, p) {
+:is(.leaf, .pane) :is(h2, p) {
   margin: 0;
 }
 
-.leaf h2 {
+:is(.leaf, .pane) h2 {
   font: 700 1.75rem/1.05 var(--title);
 }
 
-.leaf :focus-visible {
+:is(.leaf, .pane) :focus-visible {
   outline-color: var(--wine);
   outline-offset: 2px;
 }
 
-.leaf .quiet {
+:is(.leaf, .pane) .quiet {
   color: var(--ink-2);
   font-size: 0.97rem;
+}
+
+/* A parchment that fills the keep's window in place of the board. */
+.pane {
+  gap: 0.6rem;
+  align-content: center;
+  min-height: calc(80cqw - 1px);
+  padding: 0.9rem 6%;
+  border-radius: 0;
+  text-align: center;
+}
+
+.pane .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+/* A wax seal. */
+.seal {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #5b2f73, #22102f 72%);
+  box-shadow:
+    inset 0 0 0 1.5px #d9a95166,
+    0 2px 4px #0005;
+  color: #f1cd84;
+}
+
+/* A round button on the night. */
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1.5px solid #ffe9a866;
+  border-radius: 50%;
+  background: #1b0d2b99;
+  color: var(--glow);
+  cursor: pointer;
+}
+
+.leaf .round {
+  border-color: var(--ink);
+  background: #fff5d8;
+  color: var(--ink);
+}
+
+.round:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .button {
@@ -44,6 +97,21 @@
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+a.button {
+  display: block;
+  text-decoration: none;
+}
+
+.button.big {
+  min-height: 3.25rem;
+  font: 700 1.45rem/1.1 var(--title);
+}
+
+.button small {
+  display: block;
+  font: 700 0.95rem/1.3 var(--body);
 }
 
 .button:hover {
