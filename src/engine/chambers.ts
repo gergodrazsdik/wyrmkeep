@@ -162,15 +162,15 @@ export function breakRival(
 
 /**
  * Moves walls one square at a time and keeps the changes that don't lower the score, until the score is
- * Infinity or the tries run out.
+ * Infinity or the tries run out. Pauses after each move.
  */
-export function moveWalls(
+export function* moveWalls(
   castle: Castle,
   dragons: readonly number[],
   tries: number,
   score: () => number,
   random: Random,
-): void {
+): Generator<undefined, void, void> {
   const { size, chambers, fixed, shaped } = castle;
   let best = score();
   for (let i = 0; i < tries && best < Infinity; i++) {
@@ -186,5 +186,6 @@ export function moveWalls(
     const now = score();
     if (now >= best) best = now;
     else chambers[cell] = was;
+    yield;
   }
 }
