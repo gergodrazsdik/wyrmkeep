@@ -158,6 +158,12 @@ silhouettes:
     uv run --script art/silhouettes.py
     pnpm exec prettier --write src/assets/silhouettes.ts
 
+# Carve the frame, its moving parts, the tombstone and the wraith again (src/assets/carving/); needs uv
+[group('dev')]
+carving:
+    uv run --script art/carving/frame.py
+    uv run --script art/carving/gothic.py
+
 # Rebuild docs/prototype/index.html from its sources
 [group('dev')]
 prototype:

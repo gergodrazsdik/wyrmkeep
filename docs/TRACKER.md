@@ -11,7 +11,7 @@ Next free IDs: T-0014, F-0002, Q-0002, MT-0002.
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
 - T-0004
-- T-0009, then T-0011
+- T-0011
 
 ## Maintainer steps
 
@@ -48,7 +48,7 @@ Done when the port gives the prototype's puzzles for the same seeds and every le
 
 Done when nothing the prototype does is missing and the board has its sounds.
 
-- [ ] T-0009 The art as files, with its programs in `art/`, and the frame's shields carved with the new silhouettes
+- [x] T-0009 The art as files, with its programs in `art/`, and the frame's shields carved with the new silhouettes. Done 2026-12-28, [#12](https://github.com/gergodrazsdik/wyrmkeep/pull/12)
 - [x] T-0010 Our own silhouettes: draw the dragon first and get it approved. Done 2026-12-28, [#11](https://github.com/gergodrazsdik/wyrmkeep/pull/11)
 - [ ] T-0011 The board, the frame, the header, hints, undo and check
 - [ ] T-0012 `src/effects/`, measured on a real phone

@@ -50,7 +50,9 @@ def spline(points, steps=12, closed=False):
 def bend(a, via, b, steps=16):
     """A curve from a to b, pulled towards via."""
     ts = [i / steps for i in range(steps + 1)]
-    return [tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(a, via, b)) for t in ts]
+    return [
+        tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(a, via, b)) for t in ts
+    ]
 
 
 def disk(x, y, radius):
@@ -78,7 +80,9 @@ def spiral(x, y, start, turns, radii, widths, steps=40):
         t = i / steps
         angle = start + turns * 2 * pi * t
         radius = radii[0] + (radii[1] - radii[0]) * t
-        points.append((x + cos(angle) * radius, y + sin(angle) * radius, widths[0] + (widths[1] - widths[0]) * t))
+        points.append(
+            (x + cos(angle) * radius, y + sin(angle) * radius, widths[0] + (widths[1] - widths[0]) * t)
+        )
     return ribbon(points)
 
 
@@ -105,7 +109,9 @@ def bat_wing(shoulder, elbow, wrist, tips, root, claw):
     membrane = Polygon([*edge, shoulder, elbow]).buffer(0)
     arm = ribbon([(*shoulder, 15), (*elbow, 11), (*wrist, 9)])
     slits = [
-        ribbon([(*towards_wrist(tip, 0.8), 1), (*towards_wrist(tip, 0.5), 5.2), (*towards_wrist(tip, 0.2), 1)])
+        ribbon(
+            [(*towards_wrist(tip, 0.8), 1), (*towards_wrist(tip, 0.5), 5.2), (*towards_wrist(tip, 0.2), 1)]
+        )
         for tip in tips[1:]
     ]
     return unary_union([membrane, arm, claw]).difference(unary_union(slits))
@@ -137,7 +143,9 @@ def dragon():
     ])  # fmt: skip
     eye = outline([(178, 74), (192, 64), (208, 68), (196, 79)], 8)
     crest = [
-        affinity.translate(affinity.rotate(Polygon([(-10, 3), (5, -height), (10, 3)]), angle, origin=(0, 0)), x, y)
+        affinity.translate(
+            affinity.rotate(Polygon([(-10, 3), (5, -height), (10, 3)]), angle, origin=(0, 0)), x, y
+        )
         for x, y, angle, height in [(262, 100, 40, 20), (282, 128, 66, 17)]
     ]
 
@@ -305,8 +313,12 @@ export const SILHOUETTES = {
 
 
 def main():
-    lines = [f'  {draw.__name__}:\n    "{path(draw())}",\n' for draw in (dragon, griffin, ghost, fire, portal, fog)]
-    OUT.write_text(HEADER + "".join(lines) + "} as const;\nexport type Silhouette = keyof typeof SILHOUETTES;\n")
+    lines = [
+        f'  {draw.__name__}:\n    "{path(draw())}",\n' for draw in (dragon, griffin, ghost, fire, portal, fog)
+    ]
+    OUT.write_text(
+        HEADER + "".join(lines) + "} as const;\nexport type Silhouette = keyof typeof SILHOUETTES;\n"
+    )
 
 
 if __name__ == "__main__":

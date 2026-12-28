@@ -39,3 +39,6 @@ blob-report/
 
 # Screenshots (just screens) and other local output
 artifacts/
+
+# Python
+__pycache__/
