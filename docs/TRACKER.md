@@ -10,8 +10,8 @@ Next free IDs: T-0014, F-0002, Q-0002, MT-0002.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-- The maintainer steps below, then T-0004
-- T-0009 and T-0010, then T-0011
+- T-0004
+- T-0009, then T-0011
 
 ## Maintainer steps
 
@@ -21,7 +21,7 @@ Things only the maintainer does, in this order. Agents prepare them and say when
 - [x] Apply the repository settings and the ruleset: `just github-settings`, then `just github-settings-check`. Done 2026-12-28
 - [x] Run the bootstrap ([infra/bootstrap/README.md](../infra/bootstrap/README.md#running-it)): `just bootstrap-first-run`, `just bootstrap-apply`, `just bootstrap-migrate`. Done 2026-12-28
 - [x] Run `infra-apply` by hand and approve it in `infra-prod`. Then run `app` by hand on `main`, which deploys the placeholder page. Done 2026-12-28
-- [ ] Custom domain: ask the `@dns` session for the `wyrmkeep` record. Once it is live, set the repository variable `CUSTOM_DOMAIN` to `true` and run `infra-apply` again ([infra/app/README.md](../infra/app/README.md#the-custom-domain))
+- [x] Custom domain: ask the `@dns` session for the `wyrmkeep` record. Once it is live, set the repository variable `CUSTOM_DOMAIN` to `true` and run `infra-apply` again ([infra/app/README.md](../infra/app/README.md#the-custom-domain)). Done 2026-12-28
 
 ## Tasks
 
@@ -32,7 +32,7 @@ Done when a pull request gets a preview address and `main` deploys a placeholder
 - [x] T-0001 Repository tooling, project docs, and the prototype as reference. Done 2026-12-28, [#1](https://github.com/gergodrazsdik/wyrmkeep/pull/1)
 - [x] T-0002 App scaffold: Svelte, TypeScript, tests, a placeholder page, the `app` workflow with the production deploy. Done 2026-12-28, [#2](https://github.com/gergodrazsdik/wyrmkeep/pull/2)
 - [x] T-0003 Infrastructure: the two OpenTofu roots, their workflows, pull request previews. Done 2026-12-28, [#3](https://github.com/gergodrazsdik/wyrmkeep/pull/3)
-- [ ] T-0004 Check the first deploy and the first preview, and the site's headers on Azure
+- [~] T-0004 Check the first deploy and the first preview, and the site's headers on Azure. The site and its headers are right on both addresses; a preview still needs a look
 - [x] F-0001 `infra-plan` could skip a needed plan: a failing `git diff` read as "nothing changed", and a file moved out of `infra/app/` went unnoticed. Fixed 2026-12-28, [#7](https://github.com/gergodrazsdik/wyrmkeep/pull/7)
 
 ### Milestone 2: engine
@@ -48,8 +48,8 @@ Done when the port gives the prototype's puzzles for the same seeds and every le
 
 Done when nothing the prototype does is missing and the board has its sounds.
 
-- [ ] T-0009 The art as files, with its programs in `art/`
-- [ ] T-0010 Our own silhouettes: draw the dragon first and get it approved
+- [ ] T-0009 The art as files, with its programs in `art/`, and the frame's shields carved with the new silhouettes
+- [x] T-0010 Our own silhouettes: draw the dragon first and get it approved. Done 2026-12-28, [#11](https://github.com/gergodrazsdik/wyrmkeep/pull/11)
 - [ ] T-0011 The board, the frame, the header, hints, undo and check
 - [ ] T-0012 `src/effects/`, measured on a real phone
 - [ ] T-0013 `src/audio/`: ambient sound and sound effects. Samples for the maintainer first (Q-0001)
