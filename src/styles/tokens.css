@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The design tokens (docs/design.md). Use these and nothing else. */
+:root {
+  --night: #2b1640;
+  --deep: #1b0d2b;
+  --stone: #6d5f80;
+  --stone-lit: #9789aa;
+  --lead: #1a0f24;
+  --page: #f0dfb6;
+  --page-2: #e3cd99;
+  --ink: #2c1a2e;
+  --ink-2: #664c4d;
+  --line: #b99f6c;
+  --wine: #8c1f3f;
+  --glow: #ffe9a8;
+  --bad: #c4142d;
+  --title: "Grenze Gotisch", fantasy;
+  --body: "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif;
+}

@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The page: the night sky, and the type. */
+@import "./fonts.css";
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--deep);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: linear-gradient(var(--night), var(--deep));
+  color: var(--glow);
+  font: 400 1.0625rem/1.45 var(--body);
+}
+
+:focus-visible {
+  outline: 3px solid var(--glow);
+  outline-offset: 3px;
+}
