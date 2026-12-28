@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The addresses: / is Home and /play the game. The Static Web App rewrites unknown paths to
+// The addresses: / is Home, /play the game and /scores the best times. The Static Web App rewrites unknown paths to
 // index.html, so every address loads the app. New game and Settings have no address of their own: they
 // are sheets over the current one, kept in the history entry's state, so the back button leaves them.
 
-export type View = "home" | "play";
+export type View = "home" | "play" | "scores";
 export type Sheet = "new" | "settings";
 
 interface NavState {
@@ -20,7 +20,7 @@ export interface Route {
   readonly visit: number;
 }
 
-const VIEWS: Readonly<Record<string, View>> = { "/": "home", "/play": "play" };
+const VIEWS: Readonly<Record<string, View>> = { "/": "home", "/play": "play", "/scores": "scores" };
 
 function stateNow(): NavState {
   const state: unknown = history.state;

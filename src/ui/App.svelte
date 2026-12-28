@@ -2,6 +2,7 @@
 <!-- The app: the screen for the address (router.svelte.ts), and what every screen shares. -->
 <script lang="ts">
   import { untrack } from "svelte";
+  import BestTimes from "./BestTimes.svelte";
   import { focusView, nameTab } from "./focus";
   import Home from "./home/Home.svelte";
   import PlayScreen from "./play/PlayScreen.svelte";
@@ -44,6 +45,8 @@
   <Settings />
 {:else if route.view === "play"}
   <PlayScreen {route} />
+{:else if route.view === "scores"}
+  <BestTimes />
 {:else}
   <Home />
 {/if}

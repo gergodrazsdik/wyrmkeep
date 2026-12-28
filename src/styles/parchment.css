@@ -100,7 +100,8 @@
 }
 
 a.button {
-  display: block;
+  display: grid;
+  place-content: center;
   text-decoration: none;
 }
 

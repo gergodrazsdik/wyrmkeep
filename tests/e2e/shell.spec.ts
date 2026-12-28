@@ -106,3 +106,30 @@ test("settings are kept, and the back button closes them", async ({ page }) => {
   await button(page, "Beállítások").click();
   await expect(page.getByLabel("Az őrzött mezők jelölése ponttal")).not.toBeChecked();
 });
+
+test("the best times can be reset, after a question", async ({ page }) => {
+  await page.goto("/scores");
+  await expect(page.getByText("Nothing yet.")).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+  await page.evaluate(() => {
+    const best = { time: 95, hints: 0 };
+    const scores = {
+      schema: 1,
+      levels: { adept: { solved: 1, clean: 1, totalTime: 95, best } },
+      recent: [{ level: "adept", seed: 1, ...best, day: "2026-12-01", best: true }],
+      streak: { days: 1, last: "2026-12-01" },
+    };
+    localStorage.setItem("wyrmkeep.scores", JSON.stringify(scores));
+  });
+  await page.reload();
+  await expect(page.getByText("Dec 1")).toBeVisible();
+  await button(page, "Reset").click();
+  expect(await violations(page)).toEqual([]);
+  await button(page, "Keep them").click();
+  await expect(page.getByText("Dec 1")).toBeVisible();
+  await button(page, "Reset").click();
+  await button(page, "Forget them").click();
+  await expect(page.getByText("Nothing yet.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Nothing yet.")).toBeVisible();
+});

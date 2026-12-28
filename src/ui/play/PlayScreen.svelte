@@ -26,6 +26,7 @@
   import Coach from "./Coach.svelte";
   import Paused from "./Paused.svelte";
   import Rules from "./Rules.svelte";
+  import Solved from "./Solved.svelte";
 
   const { route }: { route: Route } = $props();
   const m = $derived(prefs.m);
@@ -222,44 +223,48 @@
           <Icon name="pause" />
         </button>
       </div>
-      <p class="quiet">
-        {#if play}
-          {fill(m["play.placed"], { placed: play.position.dragons.length, total: play.puzzle.size })} · {play.puzzle.twists
-            .map((twist) => m[`twist.${twist}`])
-            .join(" + ") || m["play.plain"]}
-        {/if}
-      </p>
-      <div class="tools">
-        <button
-          class="button"
-          disabled={!ready || play?.solved || play?.history.length === 0}
-          onclick={() => {
-            play?.undo();
-          }}
-        >
-          {m["play.undo"]}
-        </button>
-        <button
-          class="button"
-          disabled={!ready}
-          onclick={() => {
-            game?.restart();
-          }}
-        >
-          {m["play.restart"]}
-        </button>
-        <button
-          class="button"
-          disabled={!ready || play?.solved}
-          onclick={() => {
-            play?.check();
-          }}
-        >
-          {m["play.check"]}
-        </button>
-        <button class="button main" disabled={!ready || play?.solved} onclick={hint}>{m["play.hint"]}</button>
-      </div>
-      {#if !stale}<Coach {play} {casting} {time} {m} language={prefs.language} {next} />{/if}
+      {#if game?.recorded}
+        <Solved recorded={game.recorded} {m} {next} />
+      {:else}
+        <p class="quiet">
+          {#if play}
+            {fill(m["play.placed"], { placed: play.position.dragons.length, total: play.puzzle.size })} · {play.puzzle.twists
+              .map((twist) => m[`twist.${twist}`])
+              .join(" + ") || m["play.plain"]}
+          {/if}
+        </p>
+        <div class="tools">
+          <button
+            class="button"
+            disabled={!ready || play?.solved || play?.history.length === 0}
+            onclick={() => {
+              play?.undo();
+            }}
+          >
+            {m["play.undo"]}
+          </button>
+          <button
+            class="button"
+            disabled={!ready}
+            onclick={() => {
+              game?.restart();
+            }}
+          >
+            {m["play.restart"]}
+          </button>
+          <button
+            class="button"
+            disabled={!ready || play?.solved}
+            onclick={() => {
+              play?.check();
+            }}
+          >
+            {m["play.check"]}
+          </button>
+          <button class="button main" disabled={!ready || play?.solved} onclick={hint}>{m["play.hint"]}</button>
+        </div>
+        {#if !stale}<Coach {play} {casting} {m} language={prefs.language} {next} />{/if}
+      {/if}
     </section>
     {#if play}<Rules {play} {m} />{/if}
   </div>

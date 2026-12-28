@@ -85,8 +85,16 @@ test("hints lead to the end, and the next puzzle follows", async ({ page }) => {
   }
   await expect(page.getByText("The keep is safe.")).toBeVisible();
   expect(await violations(page)).toEqual([]);
+  // The time counts, and it's there after a reload.
+  await expect(page.getByText("Playing time")).toBeVisible();
+  const time = (await page.locator(".total dd").textContent()) ?? "";
   await next.click();
   await expect(page.getByText("0 of 7 dragons placed")).toBeVisible();
+  await page.goto("/scores");
+  await expect(page.getByRole("listitem").filter({ hasText: "1 solved" })).toContainText(time);
+  expect(await violations(page)).toEqual([]);
+  await page.reload();
+  await expect(page.getByText("new record")).toBeVisible();
 });
 
 test("Check marks a mistake, and a hint says so for free", async ({ page }) => {

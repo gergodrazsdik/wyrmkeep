@@ -44,14 +44,17 @@
         >
           {m["nav.new"]}
         </button>
-        <button
-          class="button"
-          onclick={() => {
-            router.open("settings");
-          }}
-        >
-          {m["nav.settings"]}
-        </button>
+        <div class="pair">
+          <a class="button" href="/scores">{m["nav.scores"]}</a>
+          <button
+            class="button"
+            onclick={() => {
+              router.open("settings");
+            }}
+          >
+            {m["nav.settings"]}
+          </button>
+        </div>
       </div>
     </Keep>
   </div>
