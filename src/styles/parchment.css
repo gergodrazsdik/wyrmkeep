@@ -60,7 +60,7 @@
   color: #f1cd84;
 }
 
-/* A round button on the night. */
+/* A round button: a wax seal that sits in a gold rim, and goes down when pressed. */
 .round {
   display: grid;
   flex: none;
@@ -68,17 +68,34 @@
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
-  border: 1.5px solid #ffe9a866;
+  border: 2px solid #0000;
   border-radius: 50%;
-  background: #1b0d2b99;
-  color: var(--glow);
+  background:
+    radial-gradient(circle at 35% 26%, #7a4596, #45215c 42%, #22102f 78%) padding-box,
+    linear-gradient(150deg, #ffe9a8, #b9812f 38%, #5f3a17 62%, #d9a951) border-box;
+  box-shadow:
+    inset 0 2px 2px #ffffff38,
+    inset 0 -3px 5px #0008,
+    0 3px 5px #0008;
+  color: #f6d793;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
-.leaf .round {
-  border-color: var(--ink);
-  background: #fff5d8;
-  color: var(--ink);
+/* The sign is raised too. */
+.round svg {
+  filter: drop-shadow(0 1.5px 0.5px #0a0312);
+}
+
+.round:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.round:active:not(:disabled) {
+  box-shadow:
+    inset 0 3px 6px #000a,
+    0 1px 1px #0006;
+  transform: translateY(1.5px);
 }
 
 .round:disabled {

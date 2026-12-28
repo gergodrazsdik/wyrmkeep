@@ -19,12 +19,21 @@ class Prefs {
   /** Fire, smoke and movement: as chosen, else as the system's reduced motion setting has it. */
   readonly effects: boolean = $derived(this.#saved.effects ?? !calm.matches);
   readonly dots: boolean = $derived(this.#saved.dots);
+  /** Muted, or the master volume all the way down. */
+  readonly silent: boolean = $derived(this.#saved.muted || this.#saved.masterVolume === 0);
+  /** As the sliders stand. */
   readonly volumes: Volumes = $derived({
+    master: this.#saved.masterVolume,
     effects: this.#saved.effectsVolume,
     music: this.#saved.musicVolume,
     ambience: this.#saved.ambienceVolume,
     fire: this.#saved.fireVolume,
   });
+
+  mute(muted: boolean): void {
+    // Sound that is turned on has to be heard.
+    this.change(muted || this.#saved.masterVolume > 0 ? { muted } : { muted, masterVolume: 0.5 });
+  }
 
   change(change: Partial<Settings>): void {
     this.#saved = { ...this.#saved, ...change };

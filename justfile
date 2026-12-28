@@ -179,6 +179,11 @@ sounds:
 icons:
     node art/icons.ts
 
+# Paint the night behind the pages again (src/assets/night/) with art/night.ts
+[group('dev')]
+night:
+    node art/night.ts
+
 # Rebuild docs/prototype/index.html from its sources
 [group('dev')]
 prototype:
