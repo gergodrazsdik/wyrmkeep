@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* What every sheet of parchment shares: the page, its text and its buttons. */
+.leaf {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem 1.15rem;
+  border-radius: 3px;
+  background:
+    linear-gradient(#fff3, #0000 60%, #8a5a2030),
+    url("../assets/marks/parchment.webp") var(--page);
+  box-shadow:
+    0 10px 22px -12px #000b,
+    inset 0 0 38px #9c6a2c38,
+    inset 0 0 0 1px #fff4;
+  color: var(--ink);
+}
+
+.leaf :is(h2, p) {
+  margin: 0;
+}
+
+.leaf h2 {
+  font: 700 1.75rem/1.05 var(--title);
+}
+
+.leaf :focus-visible {
+  outline-color: var(--wine);
+  outline-offset: 2px;
+}
+
+.leaf .quiet {
+  color: var(--ink-2);
+  font-size: 0.97rem;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: #fff5d8;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button:hover {
+  background: #fffbef;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.button.main {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: #fff6df;
+}
+
+.button.main:hover {
+  background: #a62a4e;
+}

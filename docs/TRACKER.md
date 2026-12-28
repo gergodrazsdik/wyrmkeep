@@ -10,8 +10,8 @@ Next free IDs: T-0015, F-0002, Q-0002, MT-0002.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-- T-0004
-- T-0011
+- T-0012
+- T-0013
 
 ## Maintainer steps
 
@@ -32,7 +32,7 @@ Done when a pull request gets a preview address and `main` deploys a placeholder
 - [x] T-0001 Repository tooling, project docs, and the prototype as reference. Done 2026-12-28, [#1](https://github.com/gergodrazsdik/wyrmkeep/pull/1)
 - [x] T-0002 App scaffold: Svelte, TypeScript, tests, a placeholder page, the `app` workflow with the production deploy. Done 2026-12-28, [#2](https://github.com/gergodrazsdik/wyrmkeep/pull/2)
 - [x] T-0003 Infrastructure: the two OpenTofu roots, their workflows, pull request previews. Done 2026-12-28, [#3](https://github.com/gergodrazsdik/wyrmkeep/pull/3)
-- [~] T-0004 Check the first deploy and the first preview, and the site's headers on Azure. The site and its headers are right on both addresses; a preview still needs a look
+- [x] T-0004 Check the first deploy and the first preview, and the site's headers on Azure. Done 2026-12-28: the site and its headers are right on both addresses, and previews come up with a pull request and go when it closes
 - [x] F-0001 `infra-plan` could skip a needed plan: a failing `git diff` read as "nothing changed", and a file moved out of `infra/app/` went unnoticed. Fixed 2026-12-28, [#7](https://github.com/gergodrazsdik/wyrmkeep/pull/7)
 
 ### Milestone 2: engine
@@ -50,9 +50,9 @@ Done when nothing the prototype does is missing and the board has its sounds.
 
 - [x] T-0009 The art as files, with its programs in `art/`, and the frame's shields carved with the new silhouettes. Done 2026-12-28, [#12](https://github.com/gergodrazsdik/wyrmkeep/pull/12)
 - [x] T-0010 Our own silhouettes: draw the dragon first and get it approved. Done 2026-12-28, [#11](https://github.com/gergodrazsdik/wyrmkeep/pull/11)
-- [ ] T-0011 The board, the frame and the header on screen, played by touch, mouse and keyboard
+- [x] T-0011 The board, the frame and a still header on screen, played by touch, mouse and keyboard. Done 2026-12-28, [#14](https://github.com/gergodrazsdik/wyrmkeep/pull/14)
 - [x] T-0014 `src/game/` and the hint sentences: moves, strokes, undo, check and hints, without a screen. Split from T-0011. Done 2026-12-28, [#13](https://github.com/gergodrazsdik/wyrmkeep/pull/13)
-- [ ] T-0012 `src/effects/`, measured on a real phone
+- [ ] T-0012 `src/effects/`: the painted sky, castle and 3D dragon, the ivy and the moving carvings, and the board's fire, smoke, fog, portals, light and wraith. Measured on a real phone
 - [ ] T-0013 `src/audio/`: ambient sound and sound effects. Samples for the maintainer first (Q-0001)
 
 Milestones 4 and 5 get their tasks when milestone 3 is under way.

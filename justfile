@@ -164,6 +164,11 @@ carving:
     uv run --script art/carving/frame.py
     uv run --script art/carving/gothic.py
 
+# Carve the cross and the dot, and make the parchment again (src/assets/marks/); needs uv
+[group('dev')]
+marks:
+    uv run --script art/marks.py
+
 # Rebuild docs/prototype/index.html from its sources
 [group('dev')]
 prototype:

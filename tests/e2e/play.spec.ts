@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Playing in the browser: by touch or mouse, by keyboard, and with hints to the end.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+/** Opens the page and waits for its first puzzle. */
+async function open(page: Page): Promise<void> {
+  await page.goto("/");
+  await expect(page.locator("[data-square]")).toHaveCount(49);
+}
+
+const square = (page: Page, name: string): Locator => page.getByRole("button", { name: new RegExp(`^${name}, `) });
+
+/** Three neighbouring squares of a row with nothing on them. */
+async function freeRun(page: Page): Promise<number> {
+  const labels = await page.locator("[data-square]").evaluateAll((all) => all.map((one) => one.ariaLabel ?? ""));
+  const free = labels.map((label) => /, empty$/.test(label) && !label.includes("portal"));
+  return free.findIndex((_, cell) => cell % 7 < 5 && free[cell] && free[cell + 1] && free[cell + 2]);
+}
+
+async function violations(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  return violations.map((violation) => `${violation.id}: ${violation.help}`);
+}
+
+test("a tap rules a square out, a second places a dragon, a third clears it", async ({ page }) => {
+  await open(page);
+  const cell = page.locator(`[data-square="${await freeRun(page)}"]`);
+  for (const content of ["ruled out", "dragon", "empty"]) {
+    await cell.click();
+    await expect(cell).toHaveAccessibleName(new RegExp(`, ${content}$`));
+  }
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(cell).toHaveAccessibleName(/, dragon$/);
+  await expect(page.getByText("1 of 7 dragons placed")).toBeVisible();
+});
+
+test("a stroke rules out the squares it crosses, as one move", async ({ page }) => {
+  await open(page);
+  const first = await freeRun(page);
+  const run = [first, first + 1, first + 2].map((cell) => page.locator(`[data-square="${cell}"]`));
+  for (const [i, cell] of run.entries()) {
+    const box = await cell.boundingBox();
+    if (!box) throw new Error("the square isn't on screen");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+    if (i === 0) await page.mouse.down();
+  }
+  await page.mouse.up();
+  for (const cell of run) await expect(cell).toHaveAccessibleName(/, ruled out$/);
+  await page.getByRole("button", { name: "Undo" }).click();
+  for (const cell of run) await expect(cell).toHaveAccessibleName(/, empty$/);
+});
+
+test("the keyboard moves, marks and undoes", async ({ page }) => {
+  await open(page);
+  const cell = await freeRun(page);
+  const here = page.locator(`[data-square="${cell}"]`);
+  await here.focus();
+  await page.keyboard.press("x");
+  await expect(here).toHaveAccessibleName(/, ruled out$/);
+  await page.keyboard.press("d");
+  await expect(here).toHaveAccessibleName(/, dragon$/);
+  await page.keyboard.press("z");
+  await expect(here).toHaveAccessibleName(/, ruled out$/);
+  await page.keyboard.press("Enter");
+  await expect(here).toHaveAccessibleName(/, dragon$/);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(`[data-square="${cell + 1}"]`)).toBeFocused();
+  // One tab stop for the whole board.
+  await expect(page.locator('[data-square][tabindex="0"]')).toHaveCount(1);
+  await square(page, "A1").focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(square(page, "A7")).toBeFocused();
+});
+
+test("hints lead to the end, and the next puzzle follows", async ({ page }) => {
+  await open(page);
+  const doIt = page.getByRole("button", { name: /^(Place the dragon|Mark the squares)$/ });
+  const next = page.getByRole("button", { name: "Next puzzle" });
+  await page.getByRole("button", { name: "Hint", exact: true }).click();
+  await expect(doIt).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+  for (let i = 0; i < 60 && !(await next.isVisible()); i++) {
+    if (await doIt.isVisible()) await doIt.click();
+    else {
+      await page.keyboard.press("h");
+      await doIt.waitFor();
+    }
+  }
+  await expect(page.getByText("The keep is safe.")).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+  await next.click();
+  await expect(page.getByText("0 of 7 dragons placed")).toBeVisible();
+});
+
+test("Check marks a mistake, and a hint says so for free", async ({ page }) => {
+  await open(page);
+  // Two dragons side by side: at least one is wrong.
+  const cell = await freeRun(page);
+  for (const each of [cell, cell + 1]) {
+    await page.locator(`[data-square="${each}"]`).focus();
+    await page.keyboard.press("d");
+  }
+  await expect(page.locator(`[data-square="${cell}"]`)).toHaveAccessibleName(/breaks a rule$/);
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.locator("[data-square].wrong")).not.toHaveCount(0);
+  await page.getByRole("button", { name: "Hint", exact: true }).click();
+  await expect(page.getByText("This one was free.")).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText(/^00:/);
+});
+
+test("a level can be picked", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Apprentice" }).click();
+  await page.getByRole("button", { name: "Cast", exact: true }).click();
+  await expect(page.locator("[data-square]")).toHaveCount(64, { timeout: 15_000 });
+});
