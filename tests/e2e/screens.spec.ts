@@ -35,7 +35,8 @@ for (const locale of ["en-US", "hu-HU"]) {
       await shoot("home");
       await page.locator(".pane button").first().click();
       await shoot("new");
-      await page.goto("/");
+      // Going to the same address again would keep the sheet, as a reload does.
+      await page.goBack();
       await page.locator(".pane button").last().click();
       await shoot("settings");
       await context.close();
