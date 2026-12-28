@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0015, F-0002, Q-0002, MT-0002.
+Next free IDs: T-0015, F-0003, Q-0002, MT-0002.
 
 ## Now
 
@@ -52,6 +52,7 @@ Done when nothing the prototype does is missing and the board has its sounds.
 - [x] T-0010 Our own silhouettes: draw the dragon first and get it approved. Done 2026-12-28, [#11](https://github.com/gergodrazsdik/wyrmkeep/pull/11)
 - [x] T-0011 The board, the frame and a still header on screen, played by touch, mouse and keyboard. Done 2026-12-28, [#14](https://github.com/gergodrazsdik/wyrmkeep/pull/14)
 - [x] T-0014 `src/game/` and the hint sentences: moves, strokes, undo, check and hints, without a screen. Split from T-0011. Done 2026-12-28, [#13](https://github.com/gergodrazsdik/wyrmkeep/pull/13)
+- [x] F-0002 The browser tests counted 49 squares on a random first puzzle, but one with the knight's jump has 64. It failed the build of #14 on `main`. Fixed 2026-12-28 with a fixed seed, [#15](https://github.com/gergodrazsdik/wyrmkeep/pull/15)
 - [ ] T-0012 `src/effects/`: the painted sky, castle and 3D dragon, the ivy and the moving carvings, and the board's fire, smoke, fog, portals, light and wraith. Measured on a real phone
 - [ ] T-0013 `src/audio/`: ambient sound and sound effects. Samples for the maintainer first (Q-0001)
 
