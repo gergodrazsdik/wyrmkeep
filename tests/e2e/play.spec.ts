@@ -2,9 +2,11 @@
 // Playing in the browser: by touch or mouse, by keyboard, and with hints to the end.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { fixSeed } from "./seed";
 
 /** Opens the page and waits for its first puzzle. */
 async function open(page: Page): Promise<void> {
+  await fixSeed(page);
   await page.goto("/");
   await expect(page.locator("[data-square]")).toHaveCount(49);
 }

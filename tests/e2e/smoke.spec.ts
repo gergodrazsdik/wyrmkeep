@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The browser smoke test, against the production build served with the Static Web App's headers.
 import { expect, test } from "@playwright/test";
+import { fixSeed } from "./seed";
 
 test("loads from its own origin only, in its own fonts, without errors", async ({ page, baseURL }) => {
   const foreign: string[] = [];
@@ -14,6 +15,7 @@ test("loads from its own origin only, in its own fonts, without errors", async (
   });
   page.on("pageerror", (error) => errors.push(error.message));
 
+  await fixSeed(page);
   const response = await page.goto("/");
   expect(response?.headers()["content-security-policy"]).toContain("default-src 'self'");
 
