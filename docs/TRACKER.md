@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0014, F-0002, Q-0002, MT-0002.
+Next free IDs: T-0015, F-0002, Q-0002, MT-0002.
 
 ## Now
 
@@ -50,7 +50,8 @@ Done when nothing the prototype does is missing and the board has its sounds.
 
 - [x] T-0009 The art as files, with its programs in `art/`, and the frame's shields carved with the new silhouettes. Done 2026-12-28, [#12](https://github.com/gergodrazsdik/wyrmkeep/pull/12)
 - [x] T-0010 Our own silhouettes: draw the dragon first and get it approved. Done 2026-12-28, [#11](https://github.com/gergodrazsdik/wyrmkeep/pull/11)
-- [ ] T-0011 The board, the frame, the header, hints, undo and check
+- [ ] T-0011 The board, the frame and the header on screen, played by touch, mouse and keyboard
+- [x] T-0014 `src/game/` and the hint sentences: moves, strokes, undo, check and hints, without a screen. Split from T-0011. Done 2026-12-28, [#13](https://github.com/gergodrazsdik/wyrmkeep/pull/13)
 - [ ] T-0012 `src/effects/`, measured on a real phone
 - [ ] T-0013 `src/audio/`: ambient sound and sound effects. Samples for the maintainer first (Q-0001)
 
