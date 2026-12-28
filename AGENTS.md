@@ -102,6 +102,7 @@ Use `just`; `just --list` describes every recipe.
 | `just lint` | Every check CI runs: `lint-repo` (docs, workflows, scripts, secrets), `lint-app` (ESLint, Prettier, svelte-check) and `lint-infra` (OpenTofu, TFLint, Checkov) |
 | `just dev`, `just build` | The dev server; the site into `dist/` |
 | `just test`, `just e2e` | Unit tests; browser smoke tests against the production build |
+| `just record-seeds` | Records the seed list again, only together with a raised generator version |
 | `just screens` | Screenshots at the design's viewports into `artifacts/screens/` |
 | `just format` | Formats the app's code and config (Prettier) |
 | `just prototype` | Rebuilds the prototype's page from its sources |
