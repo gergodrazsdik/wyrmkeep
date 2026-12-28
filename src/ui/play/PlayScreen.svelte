@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The game: the keep with its board, and beside it the parchment with the tools, the rules and a new puzzle. -->
 <script lang="ts">
+  import type { BoardEffects } from "../../effects/board";
   import { MAX_SEED, type Level } from "../../engine";
   import { Clock } from "../../game/clock.svelte";
   import { HINT_PENALTY, Play } from "../../game/play.svelte";
@@ -21,6 +22,8 @@
   let casting = $state.raw<Casting | undefined>();
   let level = $state<Level>("novice");
   let dots = $state(true);
+  let effects = $state(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let living = $state.raw<typeof BoardEffects>();
   /** The seed of the puzzle being made ahead, by level. */
   let ahead: { level: Level; seed: number } | undefined;
   let keep = $state<HTMLElement>();
@@ -53,6 +56,17 @@
     }
   }
   void cast("novice");
+
+  // The effects load once there is a board to play on. Without them it shows still pictures.
+  $effect(() => {
+    if (!effects || !play || living) return;
+    import("../../effects/board").then(
+      (loaded) => {
+        living = loaded.BoardEffects;
+      },
+      () => undefined,
+    );
+  });
 
   // The clock runs while there is something to solve and the page is in view.
   let hidden = $state(document.hidden);
@@ -90,7 +104,7 @@
     <div class="keep">
       <Keep {m} size={play?.puzzle.size ?? 7}>
         {#if play}
-          {#key play}<Board {play} {m} {dots} {busy} />{/key}
+          {#key play}<Board {play} {m} {dots} {busy} effects={effects ? living : undefined} />{/key}
         {:else}
           <div class="empty"></div>
         {/if}
@@ -135,7 +149,7 @@
       </div>
       <Coach {play} {casting} {time} {m} {language} next={() => void cast(play?.puzzle.level ?? level)} />
     </section>
-    {#if play}<Rules {play} {m} bind:dots />{/if}
+    {#if play}<Rules {play} {m} bind:dots bind:effects />{/if}
     <NewPuzzle
       {m}
       bind:level

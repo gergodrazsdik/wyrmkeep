@@ -4,7 +4,12 @@
   import stone from "../../assets/carving/stone.webp";
   import type { Clue } from "./labels";
 
-  const { clue }: { clue: Clue } = $props();
+  interface Props {
+    clue: Clue;
+    /** Nothing else draws the portal. */
+    still: boolean;
+  }
+  const { clue, still }: Props = $props();
 
   const angle = $derived(clue.kind === "lantern" ? clue.direction * 45 : 0);
   /** The lantern stands a little back from its arrow. */
@@ -28,7 +33,7 @@
         <stop offset="1" stop-color="#1e0850" stop-opacity="0" />
       </radialGradient>
     </defs>
-    <circle cx="50" cy="50" r="47" fill="url(#portal)" />
+    {#if still}<circle cx="50" cy="50" r="47" fill="url(#portal)" />{/if}
     <text class="number" x="17" y="31">{clue.number}</text>
   </svg>
 {:else}

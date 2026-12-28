@@ -117,3 +117,37 @@ test("a level can be picked", async ({ page }) => {
   await page.getByRole("button", { name: "Cast", exact: true }).click();
   await expect(page.locator("[data-square]")).toHaveCount(64, { timeout: 15_000 });
 });
+
+test("a dragon comes alive on the canvas", async ({ page }) => {
+  await open(page);
+  const over = page.locator("canvas.over");
+  await expect(over).toBeAttached();
+  await page.locator(`[data-square="${await freeRun(page)}"]`).focus();
+  await page.keyboard.press("d");
+  await expect(page.locator("[data-square] .dragon")).toHaveCount(0);
+  // Something is drawn: the canvas was empty but for a stray ember.
+  await expect
+    .poll(() =>
+      over.evaluate((canvas: HTMLCanvasElement) => {
+        const pixels = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data ?? [];
+        return pixels.filter((value, i) => i % 4 === 3 && value > 200).length;
+      }),
+    )
+    .toBeGreaterThan(500);
+  // Turned off, the still picture takes its place.
+  await page.getByLabel("Fire, smoke and movement").uncheck();
+  await expect(over).toHaveCount(0);
+  await expect(page.locator("[data-square] .dragon")).toHaveCount(1);
+});
+
+test("with reduced motion the effects stay off and don't load", async ({ page }) => {
+  const loaded: string[] = [];
+  page.on("request", (request) => loaded.push(new URL(request.url()).pathname));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await expect(page.getByLabel("Fire, smoke and movement")).not.toBeChecked();
+  await page.locator(`[data-square="${await freeRun(page)}"]`).focus();
+  await page.keyboard.press("d");
+  await expect(page.locator("[data-square] .dragon")).toHaveCount(1);
+  expect(loaded.filter((path) => path.includes("/board-"))).toEqual([]);
+});
