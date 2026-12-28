@@ -4,22 +4,23 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0014, F-0001, Q-0002, MT-0002.
+Next free IDs: T-0014, F-0002, Q-0002, MT-0002.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-- T-0001 to T-0003, then the maintainer steps, then T-0004
+- The maintainer steps below, then T-0004
+- T-0008
 
 ## Maintainer steps
 
 Things only the maintainer does, in this order. Agents prepare them and say when one is due.
 
-- [ ] Merge the pull requests of T-0001, T-0002 and T-0003, in any order
-- [ ] Apply the repository settings and the ruleset: `just github-settings`, then `just github-settings-check`
-- [ ] Run the bootstrap ([infra/bootstrap/README.md](../infra/bootstrap/README.md#running-it)): `just bootstrap-first-run`, `just bootstrap-apply`, `just bootstrap-migrate`
-- [ ] Run `infra-apply` by hand and approve it in `infra-prod`. Then run `app` by hand on `main`, which deploys the placeholder page
+- [x] Merge the pull requests of T-0001, T-0002 and T-0003. Done 2026-12-28
+- [x] Apply the repository settings and the ruleset: `just github-settings`, then `just github-settings-check`. Done 2026-12-28
+- [x] Run the bootstrap ([infra/bootstrap/README.md](../infra/bootstrap/README.md#running-it)): `just bootstrap-first-run`, `just bootstrap-apply`, `just bootstrap-migrate`. Done 2026-12-28
+- [x] Run `infra-apply` by hand and approve it in `infra-prod`. Then run `app` by hand on `main`, which deploys the placeholder page. Done 2026-12-28
 - [ ] Custom domain: ask the `@dns` session for the `wyrmkeep` record. Once it is live, set the repository variable `CUSTOM_DOMAIN` to `true` and run `infra-apply` again ([infra/app/README.md](../infra/app/README.md#the-custom-domain))
 
 ## Tasks
@@ -28,18 +29,19 @@ Things only the maintainer does, in this order. Agents prepare them and say when
 
 Done when a pull request gets a preview address and `main` deploys a placeholder page.
 
-- [~] T-0001 Repository tooling, project docs, and the prototype as reference
-- [~] T-0002 App scaffold: Svelte, TypeScript, tests, a placeholder page, the `app` workflow with the production deploy
-- [~] T-0003 Infrastructure: the two OpenTofu roots, their workflows, pull request previews
+- [x] T-0001 Repository tooling, project docs, and the prototype as reference. Done 2026-12-28, [#1](https://github.com/gergodrazsdik/wyrmkeep/pull/1)
+- [x] T-0002 App scaffold: Svelte, TypeScript, tests, a placeholder page, the `app` workflow with the production deploy. Done 2026-12-28, [#2](https://github.com/gergodrazsdik/wyrmkeep/pull/2)
+- [x] T-0003 Infrastructure: the two OpenTofu roots, their workflows, pull request previews. Done 2026-12-28, [#3](https://github.com/gergodrazsdik/wyrmkeep/pull/3)
 - [ ] T-0004 Check the first deploy and the first preview, and the site's headers on Azure
+- [x] F-0001 `infra-plan` could skip a needed plan: a failing `git diff` read as "nothing changed", and a file moved out of `infra/app/` went unnoticed. Fixed 2026-12-28, [#7](https://github.com/gergodrazsdik/wyrmkeep/pull/7)
 
 ### Milestone 2: engine
 
 Done when the port gives the prototype's puzzles for the same seeds and every level passes its tests.
 
-- [ ] T-0005 Port the rules, twists, techniques, solver and grader to TypeScript modules in `src/engine/`, with a parity test against the prototype
-- [ ] T-0006 Port the generator and the room shapes; the generator version; the recorded seed list
-- [ ] T-0007 Engine tests: a position per technique, batches per level, twist and pair of twists, hint-only playthroughs
+- [x] T-0005 Port the rules, twists, techniques, solver and grader to TypeScript modules in `src/engine/`, with a parity test against the prototype. Done 2026-12-28, [#6](https://github.com/gergodrazsdik/wyrmkeep/pull/6)
+- [x] T-0006 Port the generator and the room shapes; the generator version; the recorded seed list. Done 2026-12-28, [#8](https://github.com/gergodrazsdik/wyrmkeep/pull/8)
+- [x] T-0007 Engine tests: a position per technique, batches per level, twist and pair of twists, hint-only playthroughs. Done 2026-12-28, [#9](https://github.com/gergodrazsdik/wyrmkeep/pull/9)
 - [ ] T-0008 `src/worker/`: the protocol, slices, making the next puzzle ahead
 
 ### Milestone 3: play screen
