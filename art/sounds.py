@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import butter, fftconvolve, istft, sosfilt, stft
+from scipy.signal import butter, fftconvolve, istft, resample_poly, sosfilt, stft
 
 RATE = 44100
 OUT = Path(__file__).parent.parent / "src/assets/sounds"
@@ -119,17 +119,50 @@ def crackle(length: float, rate: float, loud: float = 1.0) -> np.ndarray:
 
 
 def flames(length: float, attack: float, release: float) -> np.ndarray:
-    """A breath of fire: a low rumble, a roar that tumbles, and a hiss on top."""
+    """A breath of fire: one rush of air that swells, opens and sinks. Any faster change sounds like a broken speaker."""
     t = seconds(length)
-    rumble = shaped(length, lambda t, f: band(f, 95, 0.9)) * (0.6 + 0.4 * wander(length, 9, -1, 1))
-    roar = shaped(length, lambda t, f: band(f, 330, 1.1)) * (0.55 + 0.45 * wander(length, 17, -1, 1))
-    hiss = shaped(length, lambda t, f: band(f, 2300, 1.0)) * (0.5 + 0.5 * wander(length, 26, -1, 1))
-    fire = rumble * 1.3 + roar + hiss * 0.4
-    return fire / np.std(fire) * 0.25 * swell(t, attack, length - attack - release, release)
+    shape = swell(t, attack, length - attack - release, release)
+    push = wander(length, 4, 0.75, 1)
+
+    def rush(t, f):
+        open_ = np.interp(t, seconds(length), shape)
+        return band(f, 130 + 120 * open_, 0.9) + 0.75 * band(f, 380 + 420 * open_, 1.0) + 0.14 * open_ * band(f, 2400, 0.8)
+
+    fire = shaped(length, rush)
+    return fire / np.std(fire) * 0.25 * shape * push
+
+
+def roar(length: float, pitches) -> np.ndarray:
+    """A dragon close by: a deep steady voice with breath in it, dark, and as wide as its chest."""
+    t = seconds(length)
+    moments, values = zip(*pitches, strict=True)
+    pitch = np.interp(t / length, moments, values)
+    # Straight lines between the pitches would be heard as corners.
+    n = int(0.12 * RATE)
+    pitch = np.convolve(np.pad(pitch, n, "edge"), np.hanning(n) / np.hanning(n).sum(), "same")[n:-n]
+    out = np.zeros_like(t)
+    for detune, loud in ((1, 1), (0.5, 0.5), (1.008, 0.6)):
+        # Made four times finer and brought down, so no harmonic folds back as a wrong note.
+        fine = np.interp(np.arange(len(t) * 4) / 4, np.arange(len(t)), pitch * detune * (1 + 0.012 * wander(length, 5, -1, 1)))
+        phase = np.cumsum(fine) / (RATE * 4) + rng.uniform()
+        out += loud * resample_poly(2 * (phase % 1) - 1, 1, 4)[: len(t)]
+    breath = rng.standard_normal(len(t)) * 0.55
+    f, times, bands = stft(out + breath, RATE, nperseg=2048, noverlap=1536)
+    f = np.maximum(f[:, None], 1.0)
+    mouth = np.sin(np.clip(times / length, 0, 1) * np.pi)[None, :]
+    throat = (
+        band(f, 85, 0.7)
+        + band(f, 230 + 150 * mouth, 0.5)
+        + 0.5 * mouth * band(f, 560 + 260 * mouth, 0.4)
+        + 0.06 * mouth * band(f, 1700, 0.5)
+    )
+    _, out = istft(bands * throat, RATE, nperseg=2048, noverlap=1536)
+    out = np.pad(out, (0, max(0, len(t) - len(out))))[: len(t)]
+    return out / np.std(out) * 0.25
 
 
 def growl(length: float, pitches, rough: float = 0.5) -> np.ndarray:
-    """A throat: a buzzing pitch through three resonances. `pitches` are (moment from 0 to 1, Hz)."""
+    """A dragon far away, which the echo makes smooth: a buzzing pitch through three resonances. `pitches` are (moment from 0 to 1, Hz)."""
     t = seconds(length)
     moments, values = zip(*pitches, strict=True)
     pitch = np.interp(t / length, moments, values) * (1 + 0.05 * wander(length, 30, -1, 1))
@@ -189,42 +222,43 @@ def unmark() -> np.ndarray:
 
 
 def land() -> np.ndarray:
-    """A dragon settles: its weight on the flagstones, its claws, rubble that rolls away, and a low breath."""
+    """A dragon settles: its weight on the flagstones, rubble that rolls away, and a low breath."""
     t = seconds(0.8)
     drop = 2 * np.pi * np.cumsum(41 + 60 * np.exp(-t * 26)) / RATE
     weight = np.sin(drop) * np.exp(-t * 7) + 0.5 * lowpass(rng.standard_normal(len(t)), 240) * np.exp(-t * 16)
     slab = struck(152, [(1, 1, 0.25), (1.58, 0.6, 0.16), (2.44, 0.4, 0.1), (3.7, 0.2, 0.06)], 0.4)
     rubble = silence(0.8)
-    for at in 0.06 + 0.6 * rng.random(16) ** 1.6:
-        stone = struck(rng.uniform(700, 2400), WOOD, 0.08) * rng.uniform(0.2, 1) * (1 - at)
+    for at in 0.06 + 0.6 * rng.random(9) ** 1.6:
+        grain = np.exp(-seconds(0.05) * rng.uniform(70, 160)) * np.clip(seconds(0.05) / 0.001, 0, 1)
+        stone = shaped(0.05, lambda t, f, middle=rng.uniform(500, 1600): band(f, middle, 0.5)) * grain
+        stone *= rng.uniform(0.5, 1.6) * (1 - at)
         i = int(at * RATE)
         n = min(len(stone), len(rubble) - i)
         rubble[i : i + n] += stone[:n]
-    breath = growl(0.7, [(0, 48), (0.4, 62), (1, 42)], 0.3) * swell(seconds(0.7), 0.2, 0.1, 0.4)
-    dry = mix(1.1, (0, weight), (0, slab * 0.35), (0, rubble * 0.13), (0.28, breath * 0.35))
-    return hall(dry, 1.1, 0.22)
+    breath = roar(0.95, [(0, 62), (0.35, 80), (1, 52)]) * swell(seconds(0.95), 0.25, 0.15, 0.55)
+    dry = mix(1.3, (0, weight), (0, slab * 0.35), (0, rubble * 0.5), (0.22, breath * 0.8))
+    return hall(dry, 1.4, 0.28)
 
 
 def leave() -> np.ndarray:
-    """A dragon goes up in smoke."""
-    length = 0.75
-    puff = shaped(length, lambda t, f: band(f, 260 + 1100 * t, 1.0)) * swell(seconds(length), 0.04, 0.02, 0.65)
-    return hall(mix(length, (0, puff), (0.05, crackle(0.6, 22, 0.5))), 1.0, 0.25)
+    """A dragon goes up in smoke: a soft rush that rises and thins out."""
+    length = 0.9
+    puff = shaped(length, lambda t, f: band(f, 180 + 620 * t, 0.9)) * swell(seconds(length), 0.09, 0.03, 0.75)
+    return hall(puff, 1.2, 0.3)
 
 
 def duel(length: float) -> np.ndarray:
-    """Two dragons growl and breathe fire at each other, a breath for every second or so."""
-    parts = [
-        (0, growl(1.0, [(0, 66), (0.35, 112), (1, 60)], 0.35) * swell(seconds(1.0), 0.12, 0.35, 0.5) * 0.5),
-        (0.3, growl(1.2, [(0, 50), (0.4, 84), (1, 44)], 0.35) * swell(seconds(1.2), 0.15, 0.4, 0.6) * 0.45),
-    ]
-    breaths = max(2, round(length / 1.1))
-    for i in range(breaths):
-        at = 0.25 + i * (length - 1.5) / (breaths - 1)
-        long = rng.uniform(1.15, 1.45)
-        parts.append((at, flames(long, 0.16, 0.7) * rng.uniform(0.8, 1.1)))
-        parts.append((at + 0.1, crackle(long, 45, 0.3)))
-    return hall(mix(length + 0.3, *parts), 1.3, 0.22)
+    """Two dragons roar and breathe fire at each other, one after the other."""
+    voices = [[(0, 70), (0.3, 118), (0.6, 108), (1, 62)], [(0, 54), (0.35, 88), (0.6, 82), (1, 48)]]
+    turns = max(2, round(length / 0.95))
+    parts = []
+    for i in range(turns):
+        at = i * (length - 1.5) / (turns - 1)
+        cry = rng.uniform(1.15, 1.4)
+        parts.append((at, roar(cry, voices[i % 2]) * swell(seconds(cry), 0.14, cry - 0.8, 0.66)))
+        breath = rng.uniform(1.2, 1.4)
+        parts.append((at + 0.22, flames(breath, 0.3, 0.75) * 0.95))
+    return hall(mix(length + 0.4, *parts), 1.7, 0.3)
 
 
 def hint() -> np.ndarray:
@@ -244,38 +278,14 @@ def right() -> np.ndarray:
     return hall(mix(1.1, (0, struck(1174.66, DING, 0.9) * 0.8), (0.15, struck(1760.0, DING, 0.9) * 0.6)), 1.0, 0.25)
 
 
-def creak(length: float, slow: float, fast: float) -> np.ndarray:
-    """An old hinge: the wood sticks and slips, faster as the door moves, and the whole door sounds with it."""
-    t = seconds(length)
-    pace = slow + (fast - slow) * np.sin(np.clip(t / length, 0, 1) * np.pi) ** 1.5
-    pace *= 1 + 0.22 * wander(length, 9, -1, 1)
-    slips = np.diff(np.floor(np.cumsum(pace) / RATE), prepend=0)
-    slips *= rng.uniform(0.5, 1, len(t))
-    out = np.zeros_like(t)
-    for middle, width, loud in ((310, 70, 1), (690, 110, 0.9), (1240, 160, 0.55), (2100, 300, 0.25)):
-        sos = butter(2, [middle - width, middle + width], "band", fs=RATE, output="sos")
-        ring = sosfilt(sos, slips)
-        out += loud * ring / np.max(np.abs(ring))
-    return out * swell(t, length * 0.15, length * 0.45, length * 0.4)
-
-
 def new() -> np.ndarray:
-    """A new puzzle: a heavy wooden door creaks open, and chimes stir in the draught."""
+    """A new puzzle: chimes stir in the draught."""
     notes = [1174.66, 1318.51, 1567.98, 1760.0, 2093.0, 2349.32]
     chimes = [
-        (0.75 + 0.95 * (i / 9) ** 0.8 + rng.uniform(-0.04, 0.04), struck(rng.choice(notes), CHIME, 1.7) * rng.uniform(0.3, 1))
+        (1.0 * (i / 9) ** 0.8 + rng.uniform(0, 0.05), struck(rng.choice(notes), CHIME, 1.7) * rng.uniform(0.3, 1))
         for i in range(10)
     ]
-    t = seconds(0.3)
-    latch = struck(240, WOOD, 0.3) + 0.5 * lowpass(rng.standard_normal(len(t)), 700) * np.exp(-t * 40)
-    dry = mix(
-        3.0,
-        (0, latch * 0.5),
-        (0.12, creak(0.75, 24, 75) * 0.42),
-        (0.85, creak(0.6, 34, 110) * 0.3),
-        *((at, chime * 0.13) for at, chime in chimes),
-    )
-    return hall(dry, 1.7, 0.3)
+    return hall(mix(2.4, *((at, chime * 0.13) for at, chime in chimes)), 1.7, 0.3)
 
 
 def voices(chord, length: float, envelope) -> np.ndarray:
@@ -296,20 +306,14 @@ def voices(chord, length: float, envelope) -> np.ndarray:
 
 
 def solved() -> np.ndarray:
-    """The keep is safe: the dragons roar, a choir rises from minor to major, and bells ring."""
-    length = 5.0
+    """The keep is safe: a choir rises from minor to major, and bells ring."""
     low = voices([73.42, 146.83, 174.61, 220.0], 2.4, lambda t: swell(t, 0.7, 0.7, 1.0))
     high = voices([73.42, 146.83, 220.0, 293.66, 369.99], 3.4, lambda t: swell(t, 0.6, 1.0, 1.8))
-    t = seconds(1.6)
-    drum = np.sin(2 * np.pi * np.cumsum(52 + 26 * np.exp(-t * 14)) / RATE) * np.exp(-t * 3.2)
     bells = [(1.75, 587.33), (1.95, 739.99), (2.15, 880.0), (2.4, 1174.66)]
     dry = mix(
-        length,
-        (0.25, growl(1.5, [(0, 58), (0.3, 104), (0.7, 96), (1, 50)], 0.35) * swell(seconds(1.5), 0.15, 0.6, 0.7) * 0.3),
-        (0.35, flames(1.6, 0.2, 0.9) * 0.2),
+        5.0,
         (0.0, low * 1.1),
         (1.55, high * 1.4),
-        (1.6, drum * 0.45),
         *((at, struck(pitch, CLEAR_BELL, 2.4) * 0.13) for at, pitch in bells),
     )
     return hall(dry, 2.2, 0.38)
@@ -355,24 +359,27 @@ def looped(make, length: float, overlap: float = 4.0) -> np.ndarray:
 
 
 def wind(length: float) -> np.ndarray:
-    """Wind around the towers."""
-    middle = wander(length, 0.35, 260, 620)
-    loud = wander(length, 0.3, 0.25, 1)
+    """Wind around the towers, in gusts: the harder it blows, the higher it sings."""
+    t = seconds(length)
+    gusts = np.zeros_like(t)
+    at = 0.6
+    while at < length:
+        rise, fall, force = rng.uniform(0.9, 1.8), rng.uniform(2.0, 3.6), rng.uniform(0.45, 1)
+        gusts = np.maximum(gusts, force * swell(t - at, rise, 0.3, fall) * (t >= at))
+        at += rise + fall * rng.uniform(0.7, 1.3) + rng.uniform(0, 1.5)
+    force = np.clip(0.16 + 0.84 * gusts, 0, 1) * wander(length, 1.6, 0.85, 1)
+    middle = 230 + 390 * force * wander(length, 0.6, 0.85, 1.1)
 
     def air(t, f):
-        now = np.interp(t, seconds(length), middle)
-        return (band(f, now, 0.45) + 0.55 * band(f, now * 0.4, 0.8) + 0.05 * band(f, now * 3.1, 0.12)) * np.interp(
-            t, seconds(length), loud
-        )
+        now, loud = np.interp(t, seconds(length), middle), np.interp(t, seconds(length), force)
+        return (band(f, now, 0.45) + 0.55 * band(f, now * 0.4, 0.8) + 0.05 * loud * band(f, now * 3.1, 0.12)) * loud
 
     return shaped(length, air)
 
 
 def fire(length: float) -> np.ndarray:
-    """Torches on the wall: small snaps all the time, a big one now and then, and the flames under them."""
-    hearth = shaped(length, lambda t, f: band(f, 130, 0.9) + 0.25 * band(f, 700, 0.8))
-    hearth *= 0.5 + 0.5 * wander(length, 9, 0, 1)
-    return hearth / np.std(hearth) * 0.05 + np.tanh(crackle(length, 9, 1.2) + crackle(length, 1.2, 2.4))
+    """Torches on the wall: small snaps all the time and a big one now and then, with silence between them."""
+    return np.tanh(crackle(length, 9, 1.2) + crackle(length, 1.2, 2.4))
 
 
 # The hum's harmonies: the notes of each and how loud they are. The player goes from one to the next.
@@ -402,26 +409,27 @@ EFFECTS = {
     "unmark": (unmark, 0.3),
     "land": (land, 0.75),
     "leave": (leave, 0.55),
-    "duel1": (lambda: duel(2.2), 0.7),
-    "duel2": (lambda: duel(3.1), 0.7),
+    "duel1": (lambda: duel(2.2), 0.65),
+    "duel2": (lambda: duel(3.3), 0.65),
     "hint": (hint, 0.45),
     "wrong": (wrong, 0.6),
     "right": (right, 0.3),
     "new": (new, 0.5),
-    "solved": (solved, 0.75),
+    "solved": (solved, 0.65),
     "owl": (owl, 0.3),
     "far1": (lambda: far([(0, 1.1, 120)]), 0.3),
     "far2": (lambda: far([(0, 2.0, 142)]), 0.35),
     "far3": (lambda: far([(0, 1.2, 104), (1.5, 3.0, 156)]), 0.35),
 }
+RICH = ("solved", "land", "duel1", "duel2")
 DARK = ("owl", "far1", "far2", "far3")
 
 # What goes on all the time: the function, its loudest point, how many seconds until it repeats, and
 # the file's bit rate and sample rate. The files go on a little longer, because an MP3 has silence at
 # its ends: the player loops from LOOP_START on (src/audio/).
 LOOPS = {
-    "wind": (wind, 0.5, 21.0, "32k", 32000),
-    "fire": (fire, 0.6, 16.0, "40k", 44100),
+    "wind": (wind, 0.55, 23.0, "32k", 32000),
+    "fire": (fire, 0.6, 16.0, "32k", 32000),
     **{name: (lambda length, chord=chord: hum(length, chord), 0.25, 12.0, "16k", 16000) for name, chord in HARMONIES.items()},
 }
 LOOP_START = 0.1

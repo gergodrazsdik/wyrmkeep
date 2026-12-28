@@ -22,7 +22,12 @@ const CHANNELS = ["effects", "music", "ambience", "fire"] as const satisfies rea
 
 /** Seconds between far calls, and between the hum's harmonies: at least, and up to this many more. */
 const CALL = [25, 45] as const;
-const HARMONY = [20, 10] as const;
+const HARMONY = [10, 5] as const;
+/** Seconds between changes of the wind's strength, so its gusts don't come back in the same order. */
+const GUST = [4, 8] as const;
+/** The hum steps back while the lute plays, and gets there this many seconds before it. */
+const HUM_UNDER_TUNE = 0.3;
+const HUM_AHEAD = 3;
 /** Seconds before the first tune. */
 const FIRST_TUNE = 12;
 /** The same effect again sooner than this, in seconds, is left out: a fast stroke over many squares. */
@@ -47,6 +52,8 @@ export class Player {
   /** The channels whose endless sounds have begun. */
   #begun = new Set<Channel>();
   #music: Music | undefined;
+  #hums: GainNode[] = [];
+  #harmony = 0;
   /** When the tune that plays ends, on the context's clock. */
   #tuneEnds = 0;
 
@@ -132,7 +139,12 @@ export class Player {
     } else if (channel === "fire") {
       void this.#loop(FIRE, to);
     } else if (channel === "ambience") {
-      void this.#loop(WIND, to);
+      const gusts = new GainNode(to.context, { gain: 0.8 });
+      gusts.connect(to);
+      void this.#loop(WIND, gusts);
+      this.#every(GUST, () => {
+        gusts.gain.setTargetAtTime(0.45 + Math.random() * 0.55, to.context.currentTime, 1.5);
+      });
       this.#hum(to);
       this.#every(CALL, () => {
         const source = pickOf(CALLS);
@@ -143,21 +155,29 @@ export class Player {
     }
   }
 
-  /** The hum goes from one harmony to the next. While the lute plays, it stays on the first, the lute's own. */
+  /** The hum goes from one harmony to the next. */
   #hum(to: GainNode): void {
-    const levels = HUMS.map((hum, i) => {
-      const level = new GainNode(to.context, { gain: i === 0 ? 1 : 0 });
+    this.#hums = HUMS.map((hum) => {
+      const level = new GainNode(to.context, { gain: 0 });
       level.connect(to);
       void this.#loop(hum, level);
       return level;
     });
-    let current = 0;
+    this.#moveHum(to.context.currentTime);
     this.#every(HARMONY, () => {
       if (!this.#audible("ambience")) return;
-      current = this.#tuneEnds > to.context.currentTime ? 0 : (current + 1) % levels.length;
-      for (const [i, { gain }] of levels.entries())
-        gain.setTargetAtTime(i === current ? 1 : 0, to.context.currentTime, 2);
+      this.#harmony = (this.#harmony + 1) % HUMS.length;
+      this.#moveHum(to.context.currentTime);
     });
+  }
+
+  /** While the lute plays, the hum is quieter and stays on the first harmony, the lute's own. */
+  #moveHum(now: number): void {
+    const tune = this.#tuneEnds > now;
+    if (tune) this.#harmony = 0;
+    for (const [i, { gain }] of this.#hums.entries()) {
+      gain.setTargetAtTime(i !== this.#harmony ? 0 : tune ? HUM_UNDER_TUNE : 1, now, tune ? 0.9 : 2);
+    }
   }
 
   #playTune(to: GainNode, index: number, rest: number): void {
@@ -173,7 +193,8 @@ export class Player {
       this.#music ??= new Music(context, to);
       await this.#music.prepare(tune);
       if (free()) {
-        this.#tuneEnds = this.#music.play(tune, context.currentTime + 0.2);
+        this.#tuneEnds = this.#music.play(tune, context.currentTime + HUM_AHEAD);
+        this.#moveHum(context.currentTime);
         const next = nextTune(index, Math.random);
         this.#playTune(to, next.index, this.#tuneEnds - context.currentTime + next.rest);
         return;

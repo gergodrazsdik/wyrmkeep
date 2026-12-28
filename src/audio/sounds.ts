@@ -48,7 +48,7 @@ export interface Loop {
 /** An MP3 has silence at its start, so a loop begins here, and the files are longer (art/sounds.py). */
 export const LOOP_START = 0.1;
 
-export const WIND: Loop = { source: wind, volume: 0.8, length: 21 };
+export const WIND: Loop = { source: wind, volume: 1, length: 23 };
 export const FIRE: Loop = { source: fire, volume: 1, length: 16 };
 /** The hum's harmonies, in the order they follow one another: D minor, B flat, G minor, C. */
 export const HUMS: readonly Loop[] = [hum1, hum2, hum4, hum3].map((source) => ({ source, volume: 0.5, length: 12 }));
