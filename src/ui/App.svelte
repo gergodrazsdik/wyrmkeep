@@ -6,6 +6,7 @@
   import { focusView, nameTab } from "./focus";
   import Home from "./home/Home.svelte";
   import PlayScreen from "./play/PlayScreen.svelte";
+  import { offline } from "./offline.svelte";
   import { prefs } from "./prefs.svelte";
   import { followLink, router } from "./router.svelte";
   import HowToPlay from "./sheets/HowToPlay.svelte";
@@ -23,6 +24,15 @@
   $effect(() => {
     if (route.visit > 0) void focusView(untrack(() => prefs.m));
   });
+  // A new version takes over where the reload can't interrupt a puzzle (ADR 0003): on the way to Home or
+  // Best times, and when the game goes to the background or comes back on one of them.
+  const settled = $derived(route.view !== "play" && route.sheet !== "new");
+  $effect(() => {
+    if (route.visit > 0 && settled)
+      untrack(() => {
+        offline.apply();
+      });
+  });
   $effect(() => {
     player.volumes = prefs.volumes;
   });
@@ -37,6 +47,7 @@
   onclick={followLink}
   onvisibilitychange={() => {
     player.hidden = document.hidden;
+    if (settled) offline.apply();
   }}
 />
 

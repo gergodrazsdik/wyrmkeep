@@ -31,6 +31,8 @@
   const { play, m, dots, busy, effects, onmove }: Props = $props();
 
   const size = $derived(play.puzzle.size);
+  /** The numbers of the rows, and of the columns. */
+  const lines = $derived([...Array(size).keys()]);
   const clues = $derived(cluesOf(play));
   const step = $derived(play.hint?.step);
   const hauntedSquare = $derived(
@@ -139,9 +141,17 @@
     play.release(event.type === "pointerup" ? squareAt(event) : undefined);
   }
 
+  /** What a key did, for screen readers: they don't read a square's new name while the focus stays on it. */
+  let said = $state("");
+  const say = (cell: number) => {
+    said = squareLabel(play, cell, clues.get(cell), dots, m);
+  };
+
   /** Screen readers click without a pointer. */
   function click(event: MouseEvent, cell: number) {
-    if (event.detail === 0 && !busy) play.tap(cell);
+    if (event.detail !== 0 || busy) return;
+    play.tap(cell);
+    say(cell);
   }
 
   function key(event: KeyboardEvent, cell: number) {
@@ -165,11 +175,19 @@
       case "ArrowRight":
         to(row, column + 1);
         break;
+      case "Home":
+        to(row, 0);
+        break;
+      case "End":
+        to(row, size - 1);
+        break;
       case "x":
         play.toggle(cell, "mark");
+        say(cell);
         break;
       case "d":
         play.toggle(cell, "dragon");
+        say(cell);
         break;
       default:
         return;
@@ -185,7 +203,8 @@
   {#if effects}<canvas bind:this={under} aria-hidden="true"></canvas>{/if}
   <div
     class="board"
-    role="group"
+    role="grid"
+    tabindex="-1"
     aria-label={m["play.board"]}
     bind:this={board}
     onpointerdown={down}
@@ -194,47 +213,55 @@
     }}
     style:grid-template-columns="repeat({size}, 1fr)"
   >
-    {#each play.puzzle.chambers.keys() as cell (cell)}
-      {const clue = $derived(clues.get(cell))}
-      {const content = $derived(play.contentOf(cell))}
-      <button
-        type="button"
-        data-square={cell}
-        tabindex={cell === Math.min(current, size * size - 1) ? 0 : -1}
-        aria-label={squareLabel(play, cell, clue, dots, m)}
-        class={{
-          clash: play.clashing.has(cell),
-          wrong: play.checked?.wrong.includes(cell),
-          look: step?.cells.includes(cell),
-          out: step?.out.includes(cell),
-          place: step?.place.includes(cell),
-        }}
-        onclick={(event) => {
-          click(event, cell);
-        }}
-        onkeydown={(event) => {
-          key(event, cell);
-        }}
-      >
-        {#if clue}<ClueArt {clue} still={!alive} />{/if}
-        {#if content === "dragon" && !alive}
-          <svg class="dragon" viewBox="-20 -20 552 552" aria-hidden="true">
-            <path d={SILHOUETTES.dragon} />
-            <ellipse cx="319" cy="72" rx="17" ry="10" transform="rotate(20 319 72)" fill="#ffd24a" />
-            <ellipse cx="321" cy="72" rx="4" ry="9" fill="#180810" />
-          </svg>
-        {:else if cell === hauntedSquare && !alive}
-          <img class="wraith" src={wraith} alt="" />
-        {:else if content === "mark"}
-          <img src={cross} alt="" />
-        {:else if !play.isBlocked(cell) && play.guarded.has(cell) && (dots || play.hint)}
-          <img class={{ aside: clue }} src={dot} alt="" />
-        {/if}
-      </button>
+    {#each lines as row (row)}
+      <div class="row" role="row">
+        {#each lines as column (column)}
+          {const cell = $derived(row * size + column)}
+          {const clue = $derived(clues.get(cell))}
+          {const content = $derived(play.contentOf(cell))}
+          <button
+            type="button"
+            role="gridcell"
+            data-square={cell}
+            tabindex={cell === Math.min(current, size * size - 1) ? 0 : -1}
+            aria-label={squareLabel(play, cell, clue, dots, m)}
+            class={{
+              clash: play.clashing.has(cell),
+              wrong: play.checked?.wrong.includes(cell),
+              look: step?.cells.includes(cell),
+              out: step?.out.includes(cell),
+              place: step?.place.includes(cell),
+            }}
+            onclick={(event) => {
+              click(event, cell);
+            }}
+            onkeydown={(event) => {
+              key(event, cell);
+            }}
+          >
+            {#if clue}<ClueArt {clue} still={!alive} />{/if}
+            {#if content === "dragon" && !alive}
+              <svg class="dragon" viewBox="-20 -20 552 552" aria-hidden="true">
+                <path d={SILHOUETTES.dragon} />
+                <ellipse cx="319" cy="72" rx="17" ry="10" transform="rotate(20 319 72)" fill="#ffd24a" />
+                <ellipse cx="321" cy="72" rx="4" ry="9" fill="#180810" />
+              </svg>
+            {:else if cell === hauntedSquare && !alive}
+              <img class="wraith" src={wraith} alt="" />
+            {:else if content === "mark"}
+              <img src={cross} alt="" />
+            {:else if !play.isBlocked(cell) && play.guarded.has(cell) && (dots || play.hint)}
+              <img class={{ aside: clue }} src={dot} alt="" />
+            {/if}
+          </button>
+        {/each}
+      </div>
     {/each}
   </div>
   {#if effects}<canvas class="over" bind:this={over} aria-hidden="true"></canvas>{/if}
 </div>
+
+<p class="unseen" role="status">{said}</p>
 
 <style>
   .stage {
@@ -269,6 +296,10 @@
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  .row {
+    display: contents;
   }
 
   button {

@@ -7,7 +7,6 @@ import duel2 from "../assets/sounds/duel2.mp3";
 import far1 from "../assets/sounds/far1.mp3";
 import far2 from "../assets/sounds/far2.mp3";
 import far3 from "../assets/sounds/far3.mp3";
-import fire from "../assets/sounds/fire.mp3";
 import hint from "../assets/sounds/hint.mp3";
 import hum1 from "../assets/sounds/hum1.mp3";
 import hum2 from "../assets/sounds/hum2.mp3";
@@ -49,7 +48,6 @@ export interface Loop {
 export const LOOP_START = 0.1;
 
 export const WIND: Loop = { source: wind, volume: 1, length: 23 };
-export const FIRE: Loop = { source: fire, volume: 1, length: 16 };
 /** The hum's harmonies, in the order they follow one another: D minor, B flat, G minor, C. */
 export const HUMS: readonly Loop[] = [hum1, hum2, hum4, hum3].map((source) => ({ source, volume: 0.5, length: 12 }));
 

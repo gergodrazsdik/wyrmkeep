@@ -1,14 +1,20 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Settings. Each one is saved as it changes. -->
 <script lang="ts">
-  import { languages } from "../../i18n/messages";
+  import { version } from "../../../package.json";
+  import { fill, languages } from "../../i18n/messages";
   import Page from "../components/Page.svelte";
   import Share from "../components/Share.svelte";
+  import { offline } from "../offline.svelte";
   import { prefs } from "../prefs.svelte";
   import { router } from "../router.svelte";
   import { player } from "../sound";
 
   const m = $derived(prefs.m);
+  /** After the version, once the game is stored: whether a newer one waits. */
+  const status = $derived(
+    offline.state === "ready" ? ` · ${m[offline.update ? "offline.updateWaiting" : "offline.upToDate"]}` : "",
+  );
 
   const VOLUMES = [
     ["effects", "effectsVolume"],
@@ -78,6 +84,7 @@
           max="1"
           step="0.05"
           value={prefs.volumes[name]}
+          aria-valuetext="{Math.round(prefs.volumes[name] * 100)}%"
           oninput={(event) => {
             prefs.change({ [field]: event.currentTarget.valueAsNumber });
           }}
@@ -93,6 +100,22 @@
   <section class="leaf" aria-labelledby="about">
     <h2 id="about">{m["settings.about"]}</h2>
     <p>{m["settings.aboutText"]}</p>
+    <div class="version" aria-live="polite">
+      <p>
+        <strong>{m[`offline.${offline.state}`]}</strong><br />
+        {fill(m["offline.version"], { version })}{status}
+      </p>
+      {#if offline.update}
+        <button
+          class="button main"
+          onclick={() => {
+            offline.apply();
+          }}
+        >
+          {m["offline.updateNow"]}
+        </button>
+      {/if}
+    </div>
     <div class="links">
       <button
         class="button"
@@ -143,6 +166,12 @@
     gap: 0.6rem;
     min-height: 2.75rem;
     cursor: pointer;
+  }
+
+  .version {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.75rem 0 1rem;
   }
 
   .links {

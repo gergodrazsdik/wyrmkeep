@@ -105,19 +105,6 @@ def struck(pitch: float, partials, length: float) -> np.ndarray:
     return out * np.clip(t / 0.002, 0, 1) * np.clip((length - t) / (length * 0.4), 0, 1)
 
 
-def crackle(length: float, rate: float, loud: float = 1.0) -> np.ndarray:
-    """Wood that cracks in a fire, `rate` times a second."""
-    out = silence(length)
-    for at in np.sort(rng.uniform(0, length, rng.poisson(rate * length))):
-        snap = rng.standard_normal(int(rng.uniform(0.002, 0.014) * RATE))
-        snap *= np.exp(-np.linspace(0, 6, len(snap)))
-        snap = snap * rng.pareto(2.2) * 0.25
-        i = int(at * RATE)
-        n = min(len(snap), len(out) - i)
-        out[i : i + n] += np.clip(snap[:n], -1.2, 1.2)
-    return loud * lowpass(highpass(out, 700), 6500)
-
-
 def flames(length: float, attack: float, release: float) -> np.ndarray:
     """A breath of fire: one rush of air that swells, opens and sinks. Any faster change sounds like a broken speaker."""
     t = seconds(length)
@@ -222,22 +209,14 @@ def unmark() -> np.ndarray:
 
 
 def land() -> np.ndarray:
-    """A dragon settles: its weight on the flagstones, rubble that rolls away, and a low breath."""
-    t = seconds(0.8)
-    drop = 2 * np.pi * np.cumsum(41 + 60 * np.exp(-t * 26)) / RATE
-    weight = np.sin(drop) * np.exp(-t * 7) + 0.5 * lowpass(rng.standard_normal(len(t)), 240) * np.exp(-t * 16)
-    slab = struck(152, [(1, 1, 0.25), (1.58, 0.6, 0.16), (2.44, 0.4, 0.1), (3.7, 0.2, 0.06)], 0.4)
-    rubble = silence(0.8)
-    for at in 0.06 + 0.6 * rng.random(9) ** 1.6:
-        grain = np.exp(-seconds(0.05) * rng.uniform(70, 160)) * np.clip(seconds(0.05) / 0.001, 0, 1)
-        stone = shaped(0.05, lambda t, f, middle=rng.uniform(500, 1600): band(f, middle, 0.5)) * grain
-        stone *= rng.uniform(0.5, 1.6) * (1 - at)
-        i = int(at * RATE)
-        n = min(len(stone), len(rubble) - i)
-        rubble[i : i + n] += stone[:n]
-    breath = roar(0.95, [(0, 62), (0.35, 80), (1, 52)]) * swell(seconds(0.95), 0.25, 0.15, 0.55)
-    dry = mix(1.3, (0, weight), (0, slab * 0.35), (0, rubble * 0.5), (0.22, breath * 0.8))
-    return hall(dry, 1.4, 0.28)
+    """A dragon takes its square: one hit on a great drum, and a roar."""
+    t = seconds(0.9)
+    skin = np.sin(2 * np.pi * np.cumsum(56 + 58 * np.exp(-t * 30)) / RATE) * np.exp(-t * 5.5)
+    skin += 0.35 * np.sin(2 * np.pi * np.cumsum(98 + 60 * np.exp(-t * 34)) / RATE) * np.exp(-t * 11)
+    stick = lowpass(rng.standard_normal(len(t)), 1100) * np.exp(-t * 75)
+    drum = (skin + 0.8 * stick) * np.clip(t / 0.002, 0, 1)
+    cry = roar(1.0, [(0, 72), (0.3, 112), (0.6, 100), (1, 60)]) * swell(seconds(1.0), 0.13, 0.22, 0.62)
+    return hall(mix(1.2, (0, drum), (0.12, cry * 0.85)), 1.4, 0.26)
 
 
 def leave() -> np.ndarray:
@@ -377,11 +356,6 @@ def wind(length: float) -> np.ndarray:
     return shaped(length, air)
 
 
-def fire(length: float) -> np.ndarray:
-    """Torches on the wall: small snaps all the time and a big one now and then, with silence between them."""
-    return np.tanh(crackle(length, 9, 1.2) + crackle(length, 1.2, 2.4))
-
-
 # The hum's harmonies: the notes of each and how loud they are. The player goes from one to the next.
 HARMONIES = {
     "hum1": ((73.42, 1), (110.0, 0.7), (146.83, 0.6), (220.0, 0.28), (261.63, 0.16), (329.63, 0.12)),  # D minor
@@ -429,7 +403,6 @@ DARK = ("owl", "far1", "far2", "far3")
 # its ends: the player loops from LOOP_START on (src/audio/).
 LOOPS = {
     "wind": (wind, 0.55, 23.0, "32k", 32000),
-    "fire": (fire, 0.6, 16.0, "32k", 32000),
     **{name: (lambda length, chord=chord: hum(length, chord), 0.25, 12.0, "16k", 16000) for name, chord in HARMONIES.items()},
 }
 LOOP_START = 0.1

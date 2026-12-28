@@ -16,13 +16,13 @@ Where the truth lives:
 - [docs/prototype/](docs/prototype/README.md): the playable prototype, the reference for rules, effects and look.
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 
-**The pipeline (milestone 1) and the engine (milestone 2) are done. The play screen (milestone 3) waits for measurements on a phone, and the game shell (milestone 4) is in progress.** The brief and this file describe the finished game; the tracker says what exists.
+**Milestones 1 to 4 are built: the pipeline, the engine, the play screen and the game shell. Milestone 5, polish and 1.0, is in progress, and the effects wait for measurements on a phone.** The brief and this file describe the finished game; the tracker says what exists.
 
 ## Layout
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
-src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/, storage/, effects/ (canvas), audio/, ui/ (Svelte), styles/ (tokens, fonts, base), i18n/ (catalogues)
+src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/, storage/, sw/ (the service worker), effects/ (canvas), audio/, ui/ (Svelte), styles/ (tokens, fonts, base), i18n/ (catalogues)
 tests/             e2e/ (Playwright), and a folder per module (Vitest)
 public/            copied into the build as is: staticwebapp.config.json, icons, robots.txt
 art/               the programs that make the pictures and sounds; their output is committed (art/README.md)
@@ -108,6 +108,7 @@ Use `just`; `just --list` describes every recipe.
 | `just silhouettes` | Draws the silhouettes again (`src/assets/silhouettes.ts`), after a change to `art/silhouettes.py`; needs [uv](https://docs.astral.sh/uv/) |
 | `just carving` | Carves the frame, the tombstone and the wraith again (`src/assets/carving/`), after a change in `art/carving/` |
 | `just marks` | Carves the cross and the dot, and makes the parchment again (`src/assets/marks/`), after a change to `art/marks.py` |
+| `just icons` | Draws the app icons and the link preview again (`public/`), after a change to `art/icons.ts` or to how the game looks |
 | `just sounds` | Makes the sounds again (`src/assets/sounds/`), after a change to `art/sounds.py`; needs ffmpeg |
 | `just prototype` | Rebuilds the prototype's page from its sources |
 | `just claude` | Starts Claude Code as the session `wyrmkeep` |
