@@ -2,9 +2,9 @@
 // Plays the sounds. Browsers allow sound only after the player has done something, so nothing is
 // loaded or played before the first press or key. A sound that can't be loaded stays silent.
 
-import { crackle } from "./crackles";
+import { burn } from "./fire";
 import { Music, nextTune } from "./music";
-import { CALLS, EFFECTS, HUMS, LOOP_START, WIND, type Effect, type Loop } from "./sounds";
+import { CALLS, EFFECTS, FIRE, HUMS, LOOP_START, WIND, type Effect, type Loop } from "./sounds";
 import { TUNES } from "./tunes";
 
 /** How loud each kind of sound is, from 0 to 1. */
@@ -155,7 +155,9 @@ export class Player {
     if (channel === "effects") {
       for (const versions of Object.values(EFFECTS)) for (const source of versions) void this.#load(source);
     } else if (channel === "fire") {
-      crackle(to, () => this.#audible("fire"));
+      void this.#load(FIRE).then((fire) => {
+        if (fire) burn(to, fire, () => this.#audible("fire"));
+      });
     } else if (channel === "ambience") {
       const gusts = new GainNode(to.context, { gain: 0.8 });
       gusts.connect(to);

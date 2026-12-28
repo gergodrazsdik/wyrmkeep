@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The game's sounds (made by art/sounds.py), and which ones a move makes.
+// The game's sounds (made by art/sounds.py; the fire by art/fire.py), and which ones a move makes.
 
 import type { Changes } from "../game/changes";
 import duel1 from "../assets/sounds/duel1.mp3";
@@ -7,6 +7,7 @@ import duel2 from "../assets/sounds/duel2.mp3";
 import far1 from "../assets/sounds/far1.mp3";
 import far2 from "../assets/sounds/far2.mp3";
 import far3 from "../assets/sounds/far3.mp3";
+import fire from "../assets/sounds/fire.mp3";
 import hint from "../assets/sounds/hint.mp3";
 import hum1 from "../assets/sounds/hum1.mp3";
 import hum2 from "../assets/sounds/hum2.mp3";
@@ -47,6 +48,8 @@ export interface Loop {
 /** An MP3 has silence at its start, so a loop begins here, and the files are longer (art/sounds.py). */
 export const LOOP_START = 0.1;
 
+/** Passages of it follow one another (fire.ts). */
+export const FIRE: string = fire;
 export const WIND: Loop = { source: wind, volume: 1, length: 23 };
 /** The hum's harmonies, in the order they follow one another: D minor, B flat, G minor, C. */
 export const HUMS: readonly Loop[] = [hum1, hum2, hum4, hum3].map((source) => ({ source, volume: 0.5, length: 12 }));

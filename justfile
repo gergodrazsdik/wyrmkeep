@@ -174,6 +174,11 @@ marks:
 sounds:
     uv run --script art/sounds.py
 
+# Cut the crackling fire out of its recording again (src/assets/sounds/fire.mp3); needs uv and ffmpeg
+[group('dev')]
+fire:
+    uv run --script art/fire.py
+
 # Draw the app icons and the link preview again (public/); needs the game running (`just build`, `pnpm run preview`)
 [group('dev')]
 icons:

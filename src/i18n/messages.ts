@@ -36,7 +36,8 @@ const en = {
   "settings.volumeMusic": "Music",
   "settings.volumeAmbience": "Night sounds",
   "settings.volumeFire": "Crackling fire",
-  "settings.music": "The tunes are Scarborough Fair and Greensleeves, both centuries old, and one of our own.",
+  "settings.music":
+    "The tunes are Scarborough Fair and Greensleeves, both centuries old, and one of our own. The fire was recorded by mcmikai (Freesound).",
 
   "nav.scores": "Best times",
   "solved.record": "New record",
@@ -304,7 +305,8 @@ const hu: Catalogue = {
   "settings.volumeMusic": "Zene",
   "settings.volumeAmbience": "Az éjszaka hangjai",
   "settings.volumeFire": "Pattogó tűz",
-  "settings.music": "A dallamok: a több száz éves Scarborough Fair és Greensleeves, meg egy saját.",
+  "settings.music":
+    "A dallamok: a több száz éves Scarborough Fair és Greensleeves, meg egy saját. A tüzet mcmikai vette fel (Freesound).",
 
   "nav.scores": "Legjobb idők",
   "solved.record": "Új rekord",

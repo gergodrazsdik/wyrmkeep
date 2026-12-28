@@ -9,7 +9,9 @@ The programs that draw the game's pictures. Their output is committed, so buildi
 | `carving/gothic.py` | `just carving` | `src/assets/carving/`: the tombstone (`stone.webp`) and the wraith |
 | `marks.py` | `just marks` | `src/assets/marks/`: the carved cross and dot, and the parchment |
 | `icons.ts` | `just icons` | `public/icons/`: the app icons. `public/og-image.jpg`: the link preview, a picture of the running game |
-| `sounds.py` | `just sounds` | `src/assets/sounds/`: the effects, the wind, the hum's four harmonies and the far calls. Needs ffmpeg. The music and the crackling fire have no files: `src/audio/lute.ts` plays the notes in `src/audio/tunes.ts`, and `src/audio/crackles.ts` makes the snaps |
+| `sounds.py` | `just sounds` | `src/assets/sounds/`: the effects, the wind, the hum's four harmonies and the far calls. Needs ffmpeg. The music has no files: `src/audio/lute.ts` plays the notes in `src/audio/tunes.ts` |
+| `fire.py` | `just fire` | `src/assets/sounds/fire.mp3`: the crackling fire. Needs ffmpeg. The one sound that is recorded: "Fire in the stove 2" by mcmikai, [Freesound 533428](https://freesound.org/s/533428/), in the public domain (CC0) |
+| `night.ts` | `just night` | `src/assets/night/`: the stars, the moon, the hills, the keep, the pines and the fog behind every page |
 
 `carving/relief.py` is the shared carving tool: a height map with tubes, plates, leaves and towers, lit from the upper left. `carving/emblems.py` puts the silhouettes on the frame's shields.
 

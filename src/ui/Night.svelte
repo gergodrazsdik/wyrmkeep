@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- The night behind every page: stars, the moon, a far keep, woods, and fog between them (art/night.ts).
-     It stays where it is while the page scrolls. -->
+<!-- The night behind every page: stars, the moon, a far keep, woods, and fog between them (art/night.ts). -->
+<!-- It stays where it is while the page scrolls. -->
 <script lang="ts">
   import castle from "../assets/night/castle.webp";
 

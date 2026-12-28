@@ -152,6 +152,6 @@ export function paint(): Record<string, string> {
     "pines.svg": pines(1130, 200, 36, 8, "#10071b"),
     "moon.webp": moon(170).toDataURL("image/webp", 0.8),
     "fog.webp": fog().toDataURL("image/webp", 0.6),
-    "castle.webp": castle().toDataURL("image/webp", 0.6),
+    "castle.webp": castle().toDataURL("image/webp", 0.4),
   };
 }

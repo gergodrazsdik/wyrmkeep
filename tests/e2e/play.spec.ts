@@ -182,6 +182,8 @@ test("sound waits for the first press, then loads", async ({ page }) => {
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByLabel("Night sounds").fill("0.5");
   await expect.poll(() => loaded.length).toBe(16);
+  await page.getByLabel("Crackling fire").fill("0.5");
+  await expect.poll(() => loaded.length).toBe(17);
   expect(errors).toEqual([]);
 });
 
