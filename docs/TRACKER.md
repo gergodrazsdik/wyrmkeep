@@ -1,0 +1,63 @@
+# Wyrmkeep work tracker
+
+What's open and next. Agents keep it current; humans skim it. Rules are in [AGENTS.md](../AGENTS.md#work-tracker), the milestones in [BRIEF.md](BRIEF.md#milestones).
+
+Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
+
+Next free IDs: T-0014, F-0001, Q-0002, MT-0002.
+
+## Now
+
+<!-- the next 3–5 items, in order; agents pick work from here -->
+
+- T-0001 to T-0003, then the maintainer steps, then T-0004
+
+## Maintainer steps
+
+Things only the maintainer does, in this order. Agents prepare them and say when one is due.
+
+- [ ] Merge the pull requests of T-0001, T-0002 and T-0003, in any order
+- [ ] Apply the repository settings and the ruleset: `just github-settings`, then `just github-settings-check`
+- [ ] Run the bootstrap ([infra/bootstrap/README.md](../infra/bootstrap/README.md#running-it)): `just bootstrap-first-run`, `just bootstrap-apply`, `just bootstrap-migrate`
+- [ ] Run `infra-apply` by hand and approve it in `infra-prod`. Then run `app` by hand on `main`, which deploys the placeholder page
+- [ ] Custom domain: ask the `@dns` session for the `wyrmkeep` record. Once it is live, set the repository variable `CUSTOM_DOMAIN` to `true` and run `infra-apply` again ([infra/app/README.md](../infra/app/README.md#the-custom-domain))
+
+## Tasks
+
+### Milestone 1: pipeline
+
+Done when a pull request gets a preview address and `main` deploys a placeholder page.
+
+- [~] T-0001 Repository tooling, project docs, and the prototype as reference
+- [~] T-0002 App scaffold: Svelte, TypeScript, tests, a placeholder page, the `app` workflow with the production deploy
+- [~] T-0003 Infrastructure: the two OpenTofu roots, their workflows, pull request previews
+- [ ] T-0004 Check the first deploy and the first preview, and the site's headers on Azure
+
+### Milestone 2: engine
+
+Done when the port gives the prototype's puzzles for the same seeds and every level passes its tests.
+
+- [ ] T-0005 Port the rules, twists, techniques, solver and grader to TypeScript modules in `src/engine/`, with a parity test against the prototype
+- [ ] T-0006 Port the generator and the room shapes; the generator version; the recorded seed list
+- [ ] T-0007 Engine tests: a position per technique, batches per level, twist and pair of twists, hint-only playthroughs
+- [ ] T-0008 `src/worker/`: the protocol, slices, making the next puzzle ahead
+
+### Milestone 3: play screen
+
+Done when nothing the prototype does is missing and the board has its sounds.
+
+- [ ] T-0009 The art as files, with its programs in `art/`
+- [ ] T-0010 Our own silhouettes: draw the dragon first and get it approved
+- [ ] T-0011 The board, the frame, the header, hints, undo and check
+- [ ] T-0012 `src/effects/`, measured on a real phone
+- [ ] T-0013 `src/audio/`: ambient sound and sound effects. Samples for the maintainer first (Q-0001)
+
+Milestones 4 and 5 get their tasks when milestone 3 is under way.
+
+## Questions
+
+- [ ] Q-0001 Where do the sounds come from? Default: made by our own programs, like the art, with public domain recordings where those sound better. Decided on samples, in T-0013
+
+## Maintenance
+
+- [ ] MT-0001 TypeScript 7 has no compiler API yet, which svelte-check and typescript-eslint need. Move once they support it; until then Dependabot skips its major version
