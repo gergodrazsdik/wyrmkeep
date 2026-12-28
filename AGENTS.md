@@ -22,7 +22,7 @@ Where the truth lives:
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
-src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/, storage/, effects/ (canvas), audio/, ui/ (Svelte), styles/ (tokens, fonts, base), i18n/ (catalogues)
+src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/, storage/, sw/ (the service worker), effects/ (canvas), audio/, ui/ (Svelte), styles/ (tokens, fonts, base), i18n/ (catalogues)
 tests/             e2e/ (Playwright), and a folder per module (Vitest)
 public/            copied into the build as is: staticwebapp.config.json, icons, robots.txt
 art/               the programs that make the pictures and sounds; their output is committed (art/README.md)
@@ -108,6 +108,7 @@ Use `just`; `just --list` describes every recipe.
 | `just silhouettes` | Draws the silhouettes again (`src/assets/silhouettes.ts`), after a change to `art/silhouettes.py`; needs [uv](https://docs.astral.sh/uv/) |
 | `just carving` | Carves the frame, the tombstone and the wraith again (`src/assets/carving/`), after a change in `art/carving/` |
 | `just marks` | Carves the cross and the dot, and makes the parchment again (`src/assets/marks/`), after a change to `art/marks.py` |
+| `just icons` | Draws the app icons and the link preview again (`public/`), after a change to `art/icons.ts` or to how the game looks |
 | `just sounds` | Makes the sounds again (`src/assets/sounds/`), after a change to `art/sounds.py`; needs ffmpeg |
 | `just prototype` | Rebuilds the prototype's page from its sources |
 | `just claude` | Starts Claude Code as the session `wyrmkeep` |

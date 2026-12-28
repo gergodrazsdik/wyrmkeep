@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0021, F-0003, Q-0002, MT-0002.
+Next free IDs: T-0025, F-0003, Q-0002, MT-0002.
 
 ## Now
 
@@ -16,6 +16,9 @@ Next free IDs: T-0021, F-0003, Q-0002, MT-0002.
 - T-0017
 - T-0018
 - T-0019
+- T-0021
+- T-0022
+- T-0023
 
 ## Maintainer steps
 
@@ -71,7 +74,12 @@ Done when a solved puzzle shows in best times after a reload.
 - [~] T-0018 Solved and best times. [#21](https://github.com/gergodrazsdik/wyrmkeep/pull/21)
 - [~] T-0019 How to play, and sharing a puzzle or the game. [#22](https://github.com/gergodrazsdik/wyrmkeep/pull/22)
 
-Milestone 5 gets its tasks when milestone 4 is under way.
+### Milestone 5: polish and 1.0
+
+- [~] T-0021 Offline play, installing as an app, and updates between games ([ADR 0003](adr/0003-updates-between-games.md)). [#24](https://github.com/gergodrazsdik/wyrmkeep/pull/24)
+- [~] T-0022 App icons and the link preview. [#24](https://github.com/gergodrazsdik/wyrmkeep/pull/24), with T-0021, because installing needs the icons
+- [ ] T-0023 A keyboard and screen reader pass over every screen, and the Hungarian texts read through once more
+- [ ] T-0024 Release 1.0: the measurements on a real phone (T-0012, T-0015), what the maintainer's playtesting brings, and search engines allowed in
 
 ## Questions
 

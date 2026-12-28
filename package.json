@@ -17,8 +17,8 @@
     "preview": "vite preview",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "eslint .",
-    "format": "prettier --write src tests public index.html package.json tsconfig.json .prettierrc.json eslint.config.js svelte.config.js vite.config.ts playwright.config.ts",
-    "format:check": "prettier --check src tests public index.html package.json tsconfig.json .prettierrc.json eslint.config.js svelte.config.js vite.config.ts playwright.config.ts",
+    "format": "prettier --write src tests art/icons.ts public index.html package.json tsconfig.json .prettierrc.json eslint.config.js svelte.config.js vite.config.ts playwright.config.ts",
+    "format:check": "prettier --check src tests art/icons.ts public index.html package.json tsconfig.json .prettierrc.json eslint.config.js svelte.config.js vite.config.ts playwright.config.ts",
     "test": "vitest run",
     "e2e": "playwright test --project=chromium",
     "screens": "playwright test --project=screens"

@@ -174,6 +174,11 @@ marks:
 sounds:
     uv run --script art/sounds.py
 
+# Draw the app icons and the link preview again (public/); needs the game running (`just build`, `pnpm run preview`)
+[group('dev')]
+icons:
+    node art/icons.ts
+
 # Rebuild docs/prototype/index.html from its sources
 [group('dev')]
 prototype:
