@@ -222,25 +222,24 @@ def griffin():
 
 
 def ghost():
-    robe = outline([
-        (256, 96), (312, 128), (336, 200), (344, 290), (368, 372), (410, 436), (436, 482), (388, 462), (352, 440),
-        (340, 494), (306, 452), (270, 506), (240, 452), (196, 490), (188, 440), (140, 462), (86, 470), (134, 420),
-        (158, 360), (168, 280), (176, 200), (200, 128),
+    """The crowned skull of the wraith that haunts the board."""
+    skull = outline([
+        (256, 160), (360, 172), (400, 250), (386, 322), (350, 354), (340, 424), (256, 448), (172, 424),
+        (162, 354), (126, 322), (112, 250), (152, 172),
     ])  # fmt: skip
-    arm = unary_union([
-        ribbon([(188, 196, 30), (120, 220, 22), (76, 176, 14), (58, 128, 9)]),
-        *(ribbon([(58, 130, 8), (58 + a, 106, 6), (58 + b, 76, 0.6)]) for a, b in [(-20, -38), (-4, -8), (12, 26)]),
+    crown = Polygon([
+        (114, 196), (62, 52), (142, 128), (168, 18), (220, 118), (256, 4),
+        (292, 118), (344, 18), (370, 128), (450, 52), (398, 196),
     ])  # fmt: skip
-    crown = Polygon([(194, 116), (172, 26), (218, 66), (256, 4), (294, 66), (340, 26), (318, 116)])
-    eye = outline([(210, 146), (236, 152), (246, 172), (222, 176)])
+    eye = outline([(148, 254), (196, 268), (236, 302), (214, 334), (166, 322)])
     holes = [
         eye,
         affinity.scale(eye, -1, 1, origin=(256, 0)),
-        outline([(238, 204), (256, 196), (274, 204), (270, 246), (256, 262), (242, 246)]),
-        ribbon([(204, 104, 4), (256, 112, 4), (308, 104, 4)]),
+        Polygon([(256, 320), (276, 362), (236, 362)]),
+        ribbon([(126, 208, 7), (256, 222, 7), (386, 208, 7)]),
+        *(ribbon([(x, 388, 6), (x, 428, 6)]) for x in (214, 256, 298)),
     ]
-    whole = unary_union([robe, arm, affinity.scale(arm, -1, 1, origin=(256, 0)), crown])
-    return melt(whole.difference(unary_union(holes)))
+    return melt(skull.union(crown)).difference(unary_union(holes))
 
 
 def fire():
@@ -262,18 +261,13 @@ def portal():
 
 
 def fog():
-    def bank(y, start, end, width, up):
-        length, radius = end - start, width * 2
-        turn = 0.74 if (length > 0) != (up > 0) else -0.74
-        return [
-            ribbon([
-                (start, y, 3), (start + length * 0.3, y + 10, width * 0.8), (start + length * 0.7, y - 6, width),
-                (end, y, width),
-            ]),
-            spiral(end, y - radius * up, up * pi / 2, turn, (radius, radius * 0.66), (width, width * 0.4)),
-        ]  # fmt: skip
-
-    return unary_union([*bank(156, 20, 372, 28, 1), *bank(290, 496, 124, 26, 1), *bank(390, 16, 372, 28, -1)])
+    """A cloud with broken bars of fog under it, as in a weather forecast."""
+    puffs = [disk(130, 196, 74), disk(238, 132, 108), disk(356, 176, 92), disk(420, 214, 56)]
+    base = Polygon([(120, 180), (420, 190), (420, 270), (130, 270)])
+    bars = [
+        (326, 40, 330), (326, 396, 472), (396, 96, 180), (396, 246, 440), (466, 60, 300), (466, 366, 416),
+    ]  # fmt: skip
+    return unary_union([*puffs, base, *(ribbon([(a, y, 17), (b, y, 17)]) for y, a, b in bars)])
 
 
 # ----- the file -----
