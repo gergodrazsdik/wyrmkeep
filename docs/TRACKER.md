@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0016, F-0003, Q-0002, MT-0002.
+Next free IDs: T-0020, F-0003, Q-0002, MT-0002.
 
 ## Now
 
@@ -13,6 +13,10 @@ Next free IDs: T-0016, F-0003, Q-0002, MT-0002.
 - T-0012
 - T-0015
 - T-0013
+- T-0016
+- T-0017
+- T-0018
+- T-0019
 
 ## Maintainer steps
 
@@ -58,7 +62,16 @@ Done when nothing the prototype does is missing and the board has its sounds.
 - [~] T-0015 `src/effects/`: above the board: the painted sky, castle and 3D dragon, the ivy and the moving carvings. [#17](https://github.com/gergodrazsdik/wyrmkeep/pull/17). Still to do: measure it on a real phone
 - [ ] T-0013 `src/audio/`: ambient sound and sound effects. Samples for the maintainer first (Q-0001)
 
-Milestones 4 and 5 get their tasks when milestone 3 is under way.
+### Milestone 4: game shell
+
+Done when a solved puzzle shows in best times after a reload.
+
+- [~] T-0016 `src/storage/`, saving, scoring and share codes ([ADR 0002](adr/0002-share-codes.md)), without a screen. [#19](https://github.com/gergodrazsdik/wyrmkeep/pull/19)
+- [ ] T-0017 The addresses, Home, new game and settings, with the game saved and resumed
+- [ ] T-0018 Paused, solved and best times
+- [ ] T-0019 How to play, and sharing a puzzle or the game
+
+Milestone 5 gets its tasks when milestone 4 is under way.
 
 ## Questions
 

@@ -39,6 +39,13 @@ export interface Checked {
 /** Asks the engine for the next step (EngineClient.hint). */
 export type AskHint = (position: Position & { board: Puzzle }) => Promise<Step | undefined>;
 
+/** Where a saved game was left. */
+export interface Resumed {
+  readonly position: Position;
+  readonly history: readonly Position[];
+  readonly hints: number;
+}
+
 /** A finger or mouse drawn over the squares. */
 interface Stroke {
   from: number;
@@ -61,6 +68,8 @@ export class Play {
   checked = $state.raw<Checked | undefined>(undefined);
   /** How many hints were given. */
   hints = $state(0);
+  /** The player gave up and was shown the solution. */
+  revealed = $state(false);
   /** A hint is on its way. */
   asking = $state(false);
   readonly solved = $derived.by(() => isSolved(this.puzzle, this.position));
@@ -70,11 +79,17 @@ export class Play {
   readonly clashing = $derived.by(() => clashes(this.layout, this.position));
   #stroke: Stroke | undefined;
 
-  constructor(puzzle: Puzzle & { seed: number }) {
+  /** A new game, or one that goes on from where it was left. */
+  constructor(puzzle: Puzzle & { seed: number }, resumed?: Resumed) {
     this.puzzle = puzzle;
     this.layout = layoutOf(puzzle);
     this.colours = chamberColours(puzzle.seed);
     this.haunted = hauntedIn(puzzle);
+    if (resumed) {
+      this.position = resumed.position;
+      this.history = resumed.history;
+      this.hints = resumed.hints;
+    }
   }
 
   contentOf(cell: number): Content {
@@ -126,7 +141,7 @@ export class Play {
 
   undo(): void {
     const before = this.history.at(-1);
-    if (!before) return;
+    if (!before || this.solved) return;
     this.#stroke = undefined;
     this.history = this.history.slice(0, -1);
     this.position = before;
@@ -139,6 +154,18 @@ export class Play {
     this.position = START;
     this.history = [];
     this.hints = 0;
+    this.revealed = false;
+    this.#forget();
+  }
+
+  /** Puts every dragon where it belongs. The crosses stay where they are right. */
+  reveal(): void {
+    if (this.solved) return;
+    this.#stroke = undefined;
+    const { solution } = this.puzzle;
+    this.position = { dragons: solution, marks: this.position.marks.filter((cell) => !solution.includes(cell)) };
+    this.history = [];
+    this.revealed = true;
     this.#forget();
   }
 
