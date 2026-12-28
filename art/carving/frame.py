@@ -739,4 +739,4 @@ img = shade(
 )
 save(img, OUT / Kq, "frame.webp", 84)
 EY["box"] = [X0, Y0, X1, Y1]
-json.dump(EY, open(PICTURES / "frame.json", "w"), separators=(",", ":"))
+(PICTURES / "frame.json").write_text(json.dumps(EY, separators=(",", ":")) + "\n")
