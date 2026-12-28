@@ -5,7 +5,7 @@ export { GENERATOR_VERSION, generate, generating, MAX_SEED, type Generated } fro
 export { ray } from "./geometry";
 export { layoutOf, type Chamber, type Group, type Layout, type Line, type Unit } from "./layout";
 export type { Board, Direction, Lantern, Puzzle, Runestone } from "./puzzle";
-export { mulberry32, type Random } from "./random";
+export { mulberry32, shuffle, type Random } from "./random";
 export {
   boardSize,
   clashing,

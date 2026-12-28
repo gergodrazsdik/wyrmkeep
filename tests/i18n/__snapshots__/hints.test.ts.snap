@@ -1,0 +1,127 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`hint sentences > tell a portal without its twin 1`] = `
+[
+  "The Amber chamber has no free square, so it is the haunted one, and every other chamber holds a dragon. A dragon on F1 (and so on its portal twin C2) is impossible: portal F2 and its twin would no longer match.",
+  "A borostyán teremben nincs szabad mező, ezért ez a kísértetjárta, és minden más teremben áll sárkány. Az F1 mezőn (és így a párján, a C2 portálon is) nem állhat sárkány, mert akkor az F2 portál és a párja már nem egyezne.",
+]
+`;
+
+exports[`hint sentences > tell both chambers empty 1`] = `
+[
+  "The Amber chamber has no free square, so it is the haunted one, and every other chamber holds a dragon. With a dragon on any one of B1 and C1, the Rose chamber and the Pearl chamber would both be empty, and only one chamber is haunted. B1 and C1 are out.",
+  "A borostyán teremben nincs szabad mező, ezért ez a kísértetjárta, és minden más teremben áll sárkány. Ha B1 és C1 bármelyikén sárkány állna, a rózsaszín terem és a gyöngy terem is üres maradna, pedig csak egy terem kísértetjárta. B1 és C1 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell chain1 1`] = `
+[
+  "Suppose a dragon stood on I1. The Emerald chamber would need one on G4. Then the Sapphire chamber would have no square left for its dragon. I1 is out.",
+  "Tegyük fel, hogy az I1 mezőn sárkány áll. A smaragd teremben ekkor csak a G4 mezőn állhatna sárkány. Akkor viszont a zafír teremben nem maradna hely a sárkánynak. I1 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell chain2 1`] = `
+[
+  "Suppose a dragon stood on D4. The Sapphire chamber would need one on G5. Row 8 would need one on A8. Then column B would have no square left for its dragon. D4 is out.",
+  "Tegyük fel, hogy a D4 mezőn sárkány áll. A zafír teremben ekkor csak a G5 mezőn állhatna sárkány. A 8. sorban ekkor csak az A8 mezőn állhatna sárkány. Akkor viszont a B oszlopban nem maradna hely a sárkánynak. D4 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell cross 1`] = `
+[
+  "The Pearl chamber owns every free square of row 3 and of column C. It holds only one dragon, so that must stand where they cross: C3.",
+  "A 3. sorban és a C oszlopban minden szabad mező a gyöngy terem része. Abban csak egy sárkány van, tehát a kettő metszéspontján áll: C3.",
+]
+`;
+
+exports[`hint sentences > tell hall 1`] = `
+[
+  "Every free square of column G is in the Emerald chamber, so that chamber’s dragon stands in column G. F3 is out.",
+  "A G oszlopban minden szabad mező a smaragd terem része, ezért annak a sárkánya a G oszlopban áll. F3 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell lantern 1`] = `
+[
+  "The lantern on A6 shines along column A, so that line’s dragon stands in its light. A7 is out.",
+  "Az A6 mezőn álló lámpás végig az A oszlopban világít, ezért annak a sárkánya a fényben áll. A7 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell last 1`] = `
+[
+  "The Emerald chamber has one square left that can hold its dragon: B6.",
+  "A smaragd teremben egyetlen mező maradt, ahol sárkány állhat: B6.",
+]
+`;
+
+exports[`hint sentences > tell line 1`] = `
+[
+  "The free squares in the Amber chamber all lie in column A, so the dragon of column A is one of them. A2 is out.",
+  "A borostyán teremben minden szabad mező az A oszlopban van, ezért az A oszlopban a sárkány ezek egyikén áll. A2 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell pair 1`] = `
+[
+  "The free squares of columns A and C all belong to the Pearl and Bronze chambers. Those chambers spend their dragons there. H6 is out.",
+  "Az A és a C oszlopban csak a gyöngy és a bronz teremnek van szabad mezője, ezért ezeknek a termeknek a sárkánya ott áll. H6 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell quad 1`] = `
+[
+  "The Citrine, Amber, Turquoise, Ruby and Amethyst chambers fit only into columns A, B, C and I. At most one of them is haunted, so they fill those lines between them, and no other chamber can use them. C4 and C6 are out.",
+  "A citrin, a borostyán, a türkiz, a rubin és az ametiszt terem sárkánya csak az A, a B, a C és az I oszlopban állhat. Legfeljebb az egyikük kísértetjárta, így együtt kitöltik ezeket, és más terem sárkánya nem fér oda. C4 és C6 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell rune 1`] = `
+[
+  "The runestone on C6 already has all its dragons. D6 is out.",
+  "A C6 mezőn álló rúnakő körül már minden sárkány megvan. D6 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell runeSet 1`] = `
+[
+  "Try every way to fit the dragons around the runestone on B6: there are 3. A5 is always used.",
+  "Nézd végig, hogyan állhatnak a sárkányok a B6 mezőn álló rúnakő körül: 3 lehetőség van. Az A5 mezőn mindig áll sárkány.",
+]
+`;
+
+exports[`hint sentences > tell sealed 1`] = `
+[
+  "Portal H6 can’t hold a dragon, so its twin can’t either. D1 is out.",
+  "A H6 portálon nem állhat sárkány, ezért a párján sem. D1 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell shadow 1`] = `
+[
+  "A dragon on D3 is impossible: the Bronze chamber would have no square left for its dragon.",
+  "A D3 mezőn nem állhat sárkány, mert akkor a bronz teremben nem maradna hely a sárkánynak.",
+]
+`;
+
+exports[`hint sentences > tell triple 1`] = `
+[
+  "The Pearl, Emerald and Turquoise chambers fit only into columns F, G and H. So they fill those lines between them, and no other chamber can use them. F1 and H1 are out.",
+  "A gyöngy, a smaragd és a türkiz terem sárkánya csak az F, a G és a H oszlopban állhat. Így együtt kitöltik ezeket, és más terem sárkánya nem fér oda. F1 és H1 kiesik.",
+]
+`;
+
+exports[`hint sentences > tell twin 1`] = `
+[
+  "There is a dragon on portal E3, so its twin F5 holds one too.",
+  "Az E3 portálon sárkány áll, ezért a párján, az F5 portálon is.",
+]
+`;
+
+exports[`hint sentences > tell two chambers beside the fog 1`] = `
+[
+  "The Amber chamber has no free square, so it is the haunted one, and every other chamber holds a dragon. The Emerald and Citrine chambers fit only into rows 1 and 5. So they fill those lines between them, and no other chamber can use them. B1 and C1 are out. The Emerald and Citrine chambers may reach into the fog, so foggy squares count for them too.",
+  "A borostyán teremben nincs szabad mező, ezért ez a kísértetjárta, és minden más teremben áll sárkány. A smaragd és a citrin terem sárkánya csak az 1. és az 5. sorban állhat. Így együtt kitöltik ezeket, és más terem sárkánya nem fér oda. B1 és C1 kiesik. A smaragd és a citrin terem belenyúlhat a ködbe, ezért a ködös mezők is számítanak náluk.",
+]
+`;
