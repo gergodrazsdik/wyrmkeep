@@ -3,7 +3,9 @@
 <script lang="ts">
   import { languages } from "../../i18n/messages";
   import Page from "../components/Page.svelte";
+  import Share from "../components/Share.svelte";
   import { prefs } from "../prefs.svelte";
+  import { router } from "../router.svelte";
   import { player } from "../sound";
 
   const m = $derived(prefs.m);
@@ -83,6 +85,25 @@
       />
     </div>
   </section>
+
+  <section class="leaf" aria-labelledby="about">
+    <h2 id="about">{m["settings.about"]}</h2>
+    <p>{m["settings.aboutText"]}</p>
+    <div class="links">
+      <button
+        class="button"
+        onclick={() => {
+          router.open("help");
+        }}
+      >
+        {m["nav.help"]}
+      </button>
+      <Share href="/" label={m["share.game"]} />
+      <a class="button" href="https://github.com/gergodrazsdik/wyrmkeep" target="_blank" rel="noreferrer">
+        {m["settings.source"]}
+      </a>
+    </div>
+  </section>
 </Page>
 
 <style>
@@ -118,6 +139,11 @@
     gap: 0.6rem;
     min-height: 2.75rem;
     cursor: pointer;
+  }
+
+  .links {
+    display: grid;
+    gap: 0.6rem;
   }
 
   .volumes {

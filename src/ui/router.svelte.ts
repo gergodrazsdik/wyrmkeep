@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The addresses: / is Home, /play the game and /scores the best times. The Static Web App rewrites unknown paths to
-// index.html, so every address loads the app. New game and Settings have no address of their own: they
+// index.html, so every address loads the app. New game, Settings and How to play have no address of their own: they
 // are sheets over the current one, kept in the history entry's state, so the back button leaves them.
 
 export type View = "home" | "play" | "scores";
-export type Sheet = "new" | "settings";
+export type Sheet = "new" | "settings" | "help";
 
 interface NavState {
   sheet?: Sheet;

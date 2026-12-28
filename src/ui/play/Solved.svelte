@@ -4,10 +4,19 @@
   import { HINT_PENALTY } from "../../game/play.svelte";
   import type { Recorded } from "../../game/scoring";
   import { fill, type Catalogue } from "../../i18n/messages";
+  import Share from "../components/Share.svelte";
   import { router } from "../router.svelte";
   import { clockTime } from "../time";
 
-  const { recorded, m, next }: { recorded: Recorded; m: Catalogue; next: () => void } = $props();
+  interface Props {
+    recorded: Recorded;
+    m: Catalogue;
+    /** The puzzle's address. */
+    link: string;
+    /** Starts the next puzzle. */
+    next: () => void;
+  }
+  const { recorded, m, link, next }: Props = $props();
   const { result, previousBest } = $derived(recorded);
   const penalty = $derived(result.hints * HINT_PENALTY);
 
@@ -66,6 +75,7 @@
     {m["nav.scores"]}
   </button>
 </div>
+<Share href={link} label={m["share.puzzle"]} />
 
 <style>
   h2:focus {

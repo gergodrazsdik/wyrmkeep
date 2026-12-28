@@ -41,6 +41,9 @@ for (const locale of ["en-US", "hu-HU"]) {
       await page.goto("/scores");
       await page.locator(".level").first().waitFor();
       await shoot("scores");
+      await page.goto("/");
+      await page.locator(".pane .pair button").click();
+      await shoot("help");
       await context.close();
     });
   }

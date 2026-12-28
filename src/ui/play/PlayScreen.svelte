@@ -45,6 +45,7 @@
   const play = $derived(game?.play);
   const busy = $derived(casting !== undefined && !casting.failed);
   const ready = $derived(play !== undefined && !busy && !paused);
+  const link = $derived(play ? puzzleLink(play.puzzle.level, play.puzzle.seed) : "/");
   const time = $derived(clockTime(game?.time ?? 0));
 
   function begin(next: Game) {
@@ -185,7 +186,7 @@
             <a class="button main" href={levelLink(level)}>{m["play.staleNew"]}</a>
           </div>
         {:else if game && paused}
-          <Paused {game} {m} onresume={resume} onreveal={reveal} />
+          <Paused {game} {m} {link} onresume={resume} onreveal={reveal} />
         {:else if play}
           {#key play}<Board
               {play}
@@ -224,7 +225,7 @@
         </button>
       </div>
       {#if game?.recorded}
-        <Solved recorded={game.recorded} {m} {next} />
+        <Solved recorded={game.recorded} {m} {link} {next} />
       {:else}
         <p class="quiet">
           {#if play}

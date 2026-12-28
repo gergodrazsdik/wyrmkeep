@@ -8,6 +8,7 @@
   import PlayScreen from "./play/PlayScreen.svelte";
   import { prefs } from "./prefs.svelte";
   import { followLink, router } from "./router.svelte";
+  import HowToPlay from "./sheets/HowToPlay.svelte";
   import NewGame from "./sheets/NewGame.svelte";
   import Settings from "./sheets/Settings.svelte";
   import { player } from "./sound";
@@ -43,6 +44,8 @@
   <NewGame />
 {:else if route.sheet === "settings"}
   <Settings />
+{:else if route.sheet === "help"}
+  <HowToPlay />
 {:else if route.view === "play"}
   <PlayScreen {route} />
 {:else if route.view === "scores"}

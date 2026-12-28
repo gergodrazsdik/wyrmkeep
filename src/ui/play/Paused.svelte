@@ -3,16 +3,19 @@
 <script lang="ts">
   import type { Game } from "../../game/game.svelte";
   import { fill, type Catalogue } from "../../i18n/messages";
+  import Share from "../components/Share.svelte";
   import { router } from "../router.svelte";
   import { clockTime } from "../time";
 
   interface Props {
     game: Game;
     m: Catalogue;
+    /** The puzzle's address. */
+    link: string;
     onresume: () => void;
     onreveal: () => void;
   }
-  const { game, m, onresume, onreveal }: Props = $props();
+  const { game, m, link, onresume, onreveal }: Props = $props();
 
   let resume = $state<HTMLButtonElement>();
   $effect(() => {
@@ -47,6 +50,9 @@
       {m["nav.settings"]}
     </button>
   </div>
-  <button class="button" aria-describedby="reveal-note" onclick={onreveal}>{m["paused.reveal"]}</button>
+  <div class="pair">
+    <Share href={link} label={m["share.puzzle"]} />
+    <button class="button" aria-describedby="reveal-note" onclick={onreveal}>{m["paused.reveal"]}</button>
+  </div>
   <p class="quiet" id="reveal-note">{m["paused.revealNote"]}</p>
 </div>

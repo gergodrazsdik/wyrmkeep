@@ -24,7 +24,7 @@
   <div class="hold">
     <Keep {m} title={m["app.name"]} size={0} effects={living.keep} moving={prefs.effects} move={undefined}>
       <div class="pane">
-        <p class="tagline">{m["home.tagline"]}</p>
+        {#if !saved}<p class="tagline">{m["home.tagline"]}</p>{/if}
         {#if saved}
           <a class="button main big" href="/play">
             {m["home.continue"]}
@@ -49,12 +49,20 @@
           <button
             class="button"
             onclick={() => {
-              router.open("settings");
+              router.open("help");
             }}
           >
-            {m["nav.settings"]}
+            {m["nav.help"]}
           </button>
         </div>
+        <button
+          class="button"
+          onclick={() => {
+            router.open("settings");
+          }}
+        >
+          {m["nav.settings"]}
+        </button>
       </div>
     </Keep>
   </div>

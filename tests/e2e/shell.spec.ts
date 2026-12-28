@@ -133,3 +133,32 @@ test("the best times can be reset, after a question", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Nothing yet.")).toBeVisible();
 });
+
+test("how to play has every twist", async ({ page }) => {
+  await page.goto("/");
+  await button(page, "How to play").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to play");
+  await expect(page.getByRole("listitem")).toHaveCount(8);
+  expect(await violations(page)).toEqual([]);
+  await button(page, "Back").click();
+  await expect(button(page, "New game")).toBeVisible();
+});
+
+test("a puzzle's link can be copied where there is nothing to share it with", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: (text: string) => {
+          document.documentElement.dataset.copied = text;
+          return Promise.resolve();
+        },
+      },
+    });
+  });
+  await play(page);
+  await button(page, "Pause").click();
+  await button(page, "Share puzzle").click();
+  await expect(button(page, "Link copied")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-copied", page.url());
+});

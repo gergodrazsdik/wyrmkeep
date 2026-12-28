@@ -64,6 +64,27 @@ const en = {
   "scores.keep": "Keep them",
   "scores.resetYes": "Forget them",
 
+  "nav.help": "How to play",
+  "share.puzzle": "Share puzzle",
+  "share.game": "Share Wyrmkeep",
+  "share.copied": "Link copied",
+  "share.failed": "Couldn’t copy the link",
+  "settings.about": "About",
+  "settings.aboutText": "Wyrmkeep runs in your browser. Your games, times and settings stay on this device.",
+  "settings.source": "Source code",
+  "help.goal": "The goal",
+  "help.guards": "This dragon guards the squares with a dot. No other dragon can stand there.",
+  "help.guess": "No guessing",
+  "help.guessText":
+    "Every keep has exactly one solution, and logic alone finds it. If a square can’t hold a dragon, there is always a reason.",
+  "help.play": "Playing",
+  "help.undo": "Undo takes back a move, as many as you like. Check marks what is wrong on the board, for free.",
+  "help.hint": "A hint explains the next step and adds a minute to your time.",
+  "help.keys":
+    "Keys: the arrows move between squares, X rules one out, D places a dragon, Z undoes, H gives a hint, P pauses.",
+  "help.twists": "Twists",
+  "help.twistsText": "A keep can have one or two of these. Its rules are always listed beside the board.",
+
   "level.novice": "Novice",
   "level.apprentice": "Apprentice",
   "level.adept": "Adept",
@@ -297,6 +318,28 @@ const hu: Catalogue = {
     "Ez törli a legjobb időket, az utolsó játékokat és az egymást követő napokat. Nem vonható vissza. A félbehagyott játék megmarad.",
   "scores.keep": "Mégse",
   "scores.resetYes": "Törlés",
+
+  "nav.help": "Játékszabály",
+  "share.puzzle": "Megosztás",
+  "share.game": "A Wyrmkeep megosztása",
+  "share.copied": "Link másolva",
+  "share.failed": "Nem sikerült másolni",
+  "settings.about": "Névjegy",
+  "settings.aboutText": "A Wyrmkeep a böngésződben fut. A játékaid, időid és beállításaid ezen az eszközön maradnak.",
+  "settings.source": "Forráskód",
+  "help.goal": "A cél",
+  "help.guards": "Ez a sárkány a ponttal jelölt mezőket őrzi. Ott nem állhat másik sárkány.",
+  "help.guess": "Nincs találgatás",
+  "help.guessText":
+    "Minden várnak pontosan egy megoldása van, és az pusztán logikával megtalálható. Ha egy mezőn nem állhat sárkány, annak mindig van oka.",
+  "help.play": "Játék közben",
+  "help.undo":
+    "A Vissza gomb egy-egy lépést von vissza, akárhányat. Az Ellenőrzés ingyen megjelöli, mi hibás a táblán.",
+  "help.hint": "A tipp elmagyarázza a következő lépést, és egy percet ad az időhöz.",
+  "help.keys":
+    "Billentyűk: a nyilak lépnek a mezők között, az X kizár egy mezőt, a D sárkányt tesz rá, a Z visszavon, a H tippet ad, a P szünetet tart.",
+  "help.twists": "Különlegességek",
+  "help.twistsText": "Egy várban ezekből egy vagy kettő lehet. A szabályai mindig ott vannak a tábla mellett.",
 
   "level.novice": "Újonc",
   "level.apprentice": "Inas",
