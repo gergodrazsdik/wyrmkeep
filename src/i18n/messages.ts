@@ -354,7 +354,7 @@ const hu: Catalogue = {
     "Minden várnak pontosan egy megoldása van, és az pusztán logikával megtalálható. Ha egy mezőn nem állhat sárkány, annak mindig van oka.",
   "help.play": "Játék közben",
   "help.undo":
-    "A Vissza gomb egy-egy lépést von vissza, akárhányat. Az Ellenőrzés ingyen megjelöli, mi hibás a táblán.",
+    "A Visszavonás egy-egy lépést vesz vissza, akárhányat. Az Ellenőrzés ingyen megjelöli, mi hibás a táblán.",
   "help.hint": "A tipp elmagyarázza a következő lépést, és egy percet ad az időhöz.",
   "help.keys":
     "Billentyűk: a nyilak lépnek a mezők között, az X kizár egy mezőt, a D sárkányt tesz rá, a Z visszavon, a H tippet ad, a P szünetet tart.",
@@ -482,7 +482,7 @@ const hu: Catalogue = {
   "play.time": "Idő",
   "play.placed": "{placed} / {total} sárkány a táblán",
   "play.plain": "Alapszabályok",
-  "play.undo": "Vissza",
+  "play.undo": "Visszavonás",
   "play.restart": "Újra",
   "play.check": "Ellenőrzés",
   "play.hint": "Tipp",

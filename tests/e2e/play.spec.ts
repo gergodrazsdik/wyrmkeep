@@ -10,7 +10,7 @@ async function open(page: Page): Promise<void> {
   await expect(page.locator("[data-square]")).toHaveCount(49);
 }
 
-const square = (page: Page, name: string): Locator => page.getByRole("button", { name: new RegExp(`^${name}, `) });
+const square = (page: Page, name: string): Locator => page.getByRole("gridcell", { name: new RegExp(`^${name}, `) });
 
 /** Three neighbouring squares of a row with nothing on them. */
 async function freeRun(page: Page): Promise<number> {
@@ -183,4 +183,17 @@ test("sound waits for the first press, then loads", async ({ page }) => {
   await page.getByLabel("Night sounds").fill("0.5");
   await expect.poll(() => loaded.length).toBe(16);
   expect(errors).toEqual([]);
+});
+
+test("the board is a grid that says what a key did", async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole("grid", { name: "Castle board" }).getByRole("row")).toHaveCount(7);
+  const cell = page.getByRole("gridcell").first();
+  await cell.focus();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("gridcell").nth(6)).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(cell).toBeFocused();
+  await page.keyboard.press("x");
+  await expect(page.getByRole("status").filter({ hasText: /^A1, .*ruled out$/ })).toHaveCount(1);
 });

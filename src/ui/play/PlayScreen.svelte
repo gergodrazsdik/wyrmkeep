@@ -322,7 +322,8 @@
 
   .tools {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* A long word gets more room than a short one. */
+    grid-template-columns: repeat(4, minmax(2.75rem, auto));
     gap: 0.45rem;
   }
 
@@ -333,9 +334,8 @@
       margin: 0 -0.625rem;
     }
 
-    /* "Ellenőrzés" is a long word. */
     .tools .button {
-      padding-inline: 0;
+      padding-inline: 0.1rem;
       font-size: 0.95rem;
     }
   }

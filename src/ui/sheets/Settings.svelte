@@ -84,6 +84,7 @@
           max="1"
           step="0.05"
           value={prefs.volumes[name]}
+          aria-valuetext="{Math.round(prefs.volumes[name] * 100)}%"
           oninput={(event) => {
             prefs.change({ [field]: event.currentTarget.valueAsNumber });
           }}

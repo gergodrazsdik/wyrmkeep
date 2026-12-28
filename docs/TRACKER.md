@@ -13,9 +13,6 @@ Next free IDs: T-0025, F-0003, Q-0002, MT-0002.
 - T-0012
 - T-0015
 - T-0020
-- T-0017
-- T-0018
-- T-0019
 - T-0021
 - T-0022
 - T-0023
@@ -70,15 +67,15 @@ Done when nothing the prototype does is missing and the board has its sounds.
 Done when a solved puzzle shows in best times after a reload.
 
 - [x] T-0016 `src/storage/`, saving, scoring and share codes ([ADR 0002](adr/0002-share-codes.md)), without a screen. Done 2026-12-28, [#19](https://github.com/gergodrazsdik/wyrmkeep/pull/19)
-- [~] T-0017 The addresses, Home, new game, settings and pause, with the game saved and resumed. [#20](https://github.com/gergodrazsdik/wyrmkeep/pull/20)
-- [~] T-0018 Solved and best times. [#21](https://github.com/gergodrazsdik/wyrmkeep/pull/21)
-- [~] T-0019 How to play, and sharing a puzzle or the game. [#22](https://github.com/gergodrazsdik/wyrmkeep/pull/22)
+- [x] T-0017 The addresses, Home, new game, settings and pause, with the game saved and resumed. Done 2026-12-29, merged with [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23)
+- [x] T-0018 Solved and best times. Done 2026-12-29, merged with [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23)
+- [x] T-0019 How to play, and sharing a puzzle or the game. Done 2026-12-29, merged with [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23)
 
 ### Milestone 5: polish and 1.0
 
 - [~] T-0021 Offline play, installing as an app, and updates between games ([ADR 0003](adr/0003-updates-between-games.md)). [#24](https://github.com/gergodrazsdik/wyrmkeep/pull/24)
 - [~] T-0022 App icons and the link preview. [#24](https://github.com/gergodrazsdik/wyrmkeep/pull/24), with T-0021, because installing needs the icons
-- [ ] T-0023 A keyboard and screen reader pass over every screen, and the Hungarian texts read through once more
+- [~] T-0023 A keyboard and screen reader pass over every screen, and the Hungarian texts read through once more. [#25](https://github.com/gergodrazsdik/wyrmkeep/pull/25). Still to do: hear it in a real screen reader
 - [ ] T-0024 Release 1.0: the measurements on a real phone (T-0012, T-0015), what the maintainer's playtesting brings, and search engines allowed in
 
 ## Questions

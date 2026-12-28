@@ -16,7 +16,7 @@ Where the truth lives:
 - [docs/prototype/](docs/prototype/README.md): the playable prototype, the reference for rules, effects and look.
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 
-**The pipeline (milestone 1) and the engine (milestone 2) are done. The play screen (milestone 3) waits for measurements on a phone, and the game shell (milestone 4) is in progress.** The brief and this file describe the finished game; the tracker says what exists.
+**Milestones 1 to 4 are built: the pipeline, the engine, the play screen and the game shell. Milestone 5, polish and 1.0, is in progress, and the effects wait for measurements on a phone.** The brief and this file describe the finished game; the tracker says what exists.
 
 ## Layout
 
