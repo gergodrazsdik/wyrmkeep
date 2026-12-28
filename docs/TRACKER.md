@@ -33,7 +33,7 @@ Done when a pull request gets a preview address and `main` deploys a placeholder
 - [x] T-0002 App scaffold: Svelte, TypeScript, tests, a placeholder page, the `app` workflow with the production deploy. Done 2026-12-28, [#2](https://github.com/gergodrazsdik/wyrmkeep/pull/2)
 - [x] T-0003 Infrastructure: the two OpenTofu roots, their workflows, pull request previews. Done 2026-12-28, [#3](https://github.com/gergodrazsdik/wyrmkeep/pull/3)
 - [ ] T-0004 Check the first deploy and the first preview, and the site's headers on Azure
-- [x] F-0001 `infra-plan` could skip a needed plan: a failing `git diff` read as "nothing changed", and a file moved out of `infra/app/` went unnoticed. Fixed 2026-12-28, PRLINK
+- [x] F-0001 `infra-plan` could skip a needed plan: a failing `git diff` read as "nothing changed", and a file moved out of `infra/app/` went unnoticed. Fixed 2026-12-28, [#7](https://github.com/gergodrazsdik/wyrmkeep/pull/7)
 
 ### Milestone 2: engine
 
