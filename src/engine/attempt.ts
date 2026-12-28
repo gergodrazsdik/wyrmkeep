@@ -53,8 +53,15 @@ function scoreOf(level: Level, solution: Solution): number {
   return score;
 }
 
-/** Undefined when the try is too easy, too hard, or has a twist that turned out not to matter. */
-export function attempt(level: Level, twists: readonly Twist[], random: Random): Puzzle | undefined {
+/**
+ * Gives undefined when the try is too easy, too hard, or has a twist that turned out not to matter. One
+ * try can take a second on a phone, so it pauses often: whoever runs it can do something else meanwhile.
+ */
+export function* attempt(
+  level: Level,
+  twists: readonly Twist[],
+  random: Random,
+): Generator<undefined, Puzzle | undefined, void> {
   const { floor, ceiling } = LEVEL_RULE[level];
   const size = boardSize(level, twists);
   const dragons = randomDragons(size, twists, random);
@@ -103,6 +110,7 @@ export function attempt(level: Level, twists: readonly Twist[], random: Random):
   const repairs = kinds.length > 0 ? (random() * size * 1.5) | 0 : 70;
   let rival = rivalSolution();
   for (let i = 0; rival && i < repairs; i++) {
+    yield;
     if (!breakRival(castle, dragons, rival, random)) break;
     rival = rivalSolution();
   }
@@ -113,6 +121,7 @@ export function attempt(level: Level, twists: readonly Twist[], random: Random):
     if (!rival) return undefined;
     let done = false;
     for (let i = 0; i < 40 && !done; i++) {
+      yield;
       const kind = at(kinds, i % kinds.length);
       if (clues.filter((clue) => clue.kind === kind).length >= MOST_CLUES[kind]) continue;
       const clue = truthfulClue(board(), dragons, kind, random);
@@ -134,10 +143,11 @@ export function attempt(level: Level, twists: readonly Twist[], random: Random):
   // The upper levels get their hard steps by moving walls, which can make a clue pointless.
   if (floor > 3) {
     const score = () => scoreOf(level, solve(board(), ceiling));
-    moveWalls(castle, dragons, floor > 5 ? 320 : 160, score, random);
+    yield* moveWalls(castle, dragons, floor > 5 ? 320 : 160, score, random);
     clues = pruneClues(clues, kinds, solvable, random);
   }
 
+  yield;
   const finished = board();
   const solution = solve(finished, ceiling);
   if (!meetsLevel(level, solution)) return undefined;

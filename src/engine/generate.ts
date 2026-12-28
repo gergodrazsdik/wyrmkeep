@@ -53,15 +53,18 @@ export interface Generated extends Puzzle {
 }
 
 /**
- * generate(), one try at a time: yields the number of tries after each failed one. The worker runs it in
- * slices. `twists` replaces the seed's own; only tests do that.
+ * generate() in short steps, for the worker: pauses many times during a try and after each one, and
+ * yields the number of the try it is on. `twists` replaces the seed's own; only tests do that.
  */
 export function* generating(level: Level, seed: number, twists?: readonly Twist[]): Generator<number, Generated, void> {
   if (!Number.isInteger(seed) || seed < 0 || seed > MAX_SEED) throw new RangeError(`not a seed: ${seed}`);
   const random = mulberry32(seed);
   let drawn = twists ?? drawTwists(level, random);
   for (let attempts = 1; attempts <= MAX_ATTEMPTS; attempts++) {
-    const puzzle = attempt(level, drawn, random);
+    const steps = attempt(level, drawn, random);
+    let step = steps.next();
+    for (; !step.done; step = steps.next()) yield attempts;
+    const puzzle = step.value;
     if (puzzle) return { ...puzzle, seed, version: GENERATOR_VERSION, attempts };
     yield attempts;
     if (!twists && attempts % PATIENCE[level] === 0) drawn = drawTwists(level, random);
