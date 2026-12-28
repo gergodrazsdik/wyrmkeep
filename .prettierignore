@@ -8,3 +8,4 @@ pnpm-lock.yaml
 *.md
 *.yml
 *.yaml
+src/assets/carving/frame.json

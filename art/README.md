@@ -1,0 +1,13 @@
+# The art
+
+The programs that draw the game's pictures. Their output is committed, so building the site doesn't need them. Each program lists its libraries at its top, with exact versions, and [uv](https://docs.astral.sh/uv/) fetches them.
+
+| Program | Recipe | Output |
+| --- | --- | --- |
+| `silhouettes.py` | `just silhouettes` | `src/assets/silhouettes.ts`: the dragon and the twists' signs, as SVG paths |
+| `carving/frame.py` | `just carving` | `src/assets/carving/`: the oak frame, its moving heads and wings, the ivy leaves, and `frame.json`, which says where they go |
+| `carving/gothic.py` | `just carving` | `src/assets/carving/`: the tombstone (`stone.webp`) and the wraith |
+
+`carving/relief.py` is the shared carving tool: a height map with tubes, plates, leaves and towers, lit from the upper left. `carving/emblems.py` puts the silhouettes on the frame's shields.
+
+The programs always give the same files, so a change in the output means that a program changed. They came from the prototype (`docs/prototype/src/carve/`).

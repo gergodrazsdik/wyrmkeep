@@ -25,7 +25,7 @@ AGENTS.md CLAUDE.md README.md LICENSE
 src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/, storage/, effects/ (canvas), audio/, ui/ (Svelte), styles/ (tokens, fonts, base), i18n/ (catalogues)
 tests/             e2e/ (Playwright), and a folder per module (Vitest)
 public/            copied into the build as is: staticwebapp.config.json, icons, robots.txt
-art/               the programs that make the pictures and sounds; their output is committed
+art/               the programs that make the pictures and sounds; their output is committed (art/README.md)
 infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments
 infra/app/         OpenTofu root CI plans and applies: the Static Web App and its custom domain
 index.html         Vite's entry page
@@ -106,6 +106,7 @@ Use `just`; `just --list` describes every recipe.
 | `just screens` | Screenshots at the design's viewports into `artifacts/screens/` |
 | `just format` | Formats the app's code and config (Prettier) |
 | `just silhouettes` | Draws the silhouettes again (`src/assets/silhouettes.ts`), after a change to `art/silhouettes.py`; needs [uv](https://docs.astral.sh/uv/) |
+| `just carving` | Carves the frame, the tombstone and the wraith again (`src/assets/carving/`), after a change in `art/carving/` |
 | `just prototype` | Rebuilds the prototype's page from its sources |
 | `just claude` | Starts Claude Code as the session `wyrmkeep` |
 
