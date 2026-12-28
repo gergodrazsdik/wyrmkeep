@@ -2,10 +2,17 @@
 // The game's sounds (made by art/sounds.py), and which ones a move makes.
 
 import type { Changes } from "../game/changes";
-import duel from "../assets/sounds/duel.mp3";
-import far from "../assets/sounds/far.mp3";
+import duel1 from "../assets/sounds/duel1.mp3";
+import duel2 from "../assets/sounds/duel2.mp3";
+import far1 from "../assets/sounds/far1.mp3";
+import far2 from "../assets/sounds/far2.mp3";
+import far3 from "../assets/sounds/far3.mp3";
+import fire from "../assets/sounds/fire.mp3";
 import hint from "../assets/sounds/hint.mp3";
-import hum from "../assets/sounds/hum.mp3";
+import hum1 from "../assets/sounds/hum1.mp3";
+import hum2 from "../assets/sounds/hum2.mp3";
+import hum3 from "../assets/sounds/hum3.mp3";
+import hum4 from "../assets/sounds/hum4.mp3";
 import land from "../assets/sounds/land.mp3";
 import leave from "../assets/sounds/leave.mp3";
 import mark from "../assets/sounds/mark.mp3";
@@ -17,20 +24,37 @@ import unmark from "../assets/sounds/unmark.mp3";
 import wind from "../assets/sounds/wind.mp3";
 import wrong from "../assets/sounds/wrong.mp3";
 
-export const EFFECTS = { mark, unmark, land, leave, duel, hint, right, wrong, new: fresh, solved };
+/** Each effect's versions. They take turns. */
+export const EFFECTS = {
+  mark: [mark],
+  unmark: [unmark],
+  land: [land],
+  leave: [leave],
+  duel: [duel1, duel2],
+  hint: [hint],
+  right: [right],
+  wrong: [wrong],
+  new: [fresh],
+  solved: [solved],
+} as const satisfies Record<string, readonly string[]>;
 export type Effect = keyof typeof EFFECTS;
 
-/** Sounds that go on all the time, and how loud each is. */
-export const LOOPS = [
-  { source: wind, volume: 0.8 },
-  { source: hum, volume: 0.6 },
-] as const;
-/** Sounds that come from far away now and then. */
-export const CALLS = [owl, far] as const;
-
-/** The loops repeat between these seconds. An MP3 has silence at its ends, so the files are longer (art/sounds.py). */
+/** A sound that repeats after this many seconds. */
+export interface Loop {
+  source: string;
+  volume: number;
+  length: number;
+}
+/** An MP3 has silence at its start, so a loop begins here, and the files are longer (art/sounds.py). */
 export const LOOP_START = 0.1;
-export const LOOP_END = 32.1;
+
+export const WIND: Loop = { source: wind, volume: 1, length: 23 };
+export const FIRE: Loop = { source: fire, volume: 1, length: 16 };
+/** The hum's harmonies, in the order they follow one another: D minor, B flat, G minor, C. */
+export const HUMS: readonly Loop[] = [hum1, hum2, hum4, hum3].map((source) => ({ source, volume: 0.5, length: 12 }));
+
+/** Sounds that come from far away now and then: a creature of the night, and dragons. */
+export const CALLS: readonly string[] = [owl, far1, far2, far3];
 
 /** What a move sounds like. Each sound once, however many squares it changed. */
 export function soundsOf({ landed, left, marked, cleared, duels, solved }: Changes): Effect[] {

@@ -2,33 +2,60 @@
 // Plays the sounds. Browsers allow sound only after the player has done something, so nothing is
 // loaded or played before the first press or key. A sound that can't be loaded stays silent.
 
-import { CALLS, EFFECTS, LOOP_END, LOOP_START, LOOPS, type Effect } from "./sounds";
+import { Music, nextTune } from "./music";
+import { CALLS, EFFECTS, FIRE, HUMS, LOOP_START, WIND, type Effect, type Loop } from "./sounds";
+import { TUNES } from "./tunes";
 
+/** How loud each kind of sound is, from 0 to 1. */
 export interface Volumes {
-  /** The night around the keep, from 0 to 1. */
-  ambience: number;
-  /** What the board does, from 0 to 1. */
+  /** What the board does. */
   effects: number;
+  /** The lute. */
+  music: number;
+  /** The night around the keep: wind, a hum, and calls from far away. */
+  ambience: number;
+  /** The torches on the wall. */
+  fire: number;
 }
+type Channel = keyof Volumes;
+const CHANNELS = ["effects", "music", "ambience", "fire"] as const satisfies readonly Channel[];
 
-/** Seconds between far calls: at least, and up to this many more. */
-const CALL_WAIT = 25;
-const CALL_SPREAD = 45;
+/** Seconds between far calls, and between the hum's harmonies: at least, and up to this many more. */
+const CALL = [25, 45] as const;
+const HARMONY = [10, 5] as const;
+/** Seconds between changes of the wind's strength, so its gusts don't come back in the same order. */
+const GUST = [4, 8] as const;
+/** The hum steps back while the lute plays, and gets there this many seconds before it. */
+const HUM_UNDER_TUNE = 0.3;
+const HUM_AHEAD = 3;
+/** Seconds before the first tune. */
+const FIRST_TUNE = 12;
 /** The same effect again sooner than this, in seconds, is left out: a fast stroke over many squares. */
 const REPEAT = 0.07;
 
 /** Loudness as the ear hears it: halfway on the slider sounds about half as loud. */
 const gainOf = (volume: number) => volume ** 2;
+const pickOf = (all: readonly string[]) => all[Math.floor(Math.random() * all.length)];
+
+/** Everything that exists once sound is allowed. */
+interface Stage {
+  context: AudioContext;
+  channels: Record<Channel, GainNode>;
+}
 
 export class Player {
   #volumes: Volumes;
-  #context: AudioContext | undefined;
-  #ambience: GainNode | undefined;
-  #effects: GainNode | undefined;
+  #stage: Stage | undefined;
   #sounds = new Map<string, Promise<AudioBuffer | undefined>>();
   #played = new Map<Effect, number>();
-  #looping = false;
-  #call: ReturnType<typeof setTimeout> | undefined;
+  #turns = new Map<Effect, number>();
+  /** The channels whose endless sounds have begun. */
+  #begun = new Set<Channel>();
+  #music: Music | undefined;
+  #hums: GainNode[] = [];
+  #harmony = 0;
+  /** When the tune that plays ends, on the context's clock. */
+  #tuneEnds = 0;
 
   constructor(volumes: Volumes) {
     this.#volumes = volumes;
@@ -36,93 +63,174 @@ export class Player {
 
   /** Call it from a press or a key. */
   wake(): void {
-    if (this.#context) {
-      if (this.#context.state !== "running" && !document.hidden) void this.#context.resume();
+    if (this.#stage) {
+      if (this.#stage.context.state !== "running" && !document.hidden) void this.#stage.context.resume();
       return;
     }
     // Lets the player's own music go on, where the browser can (Safari).
     if ("audioSession" in navigator) (navigator.audioSession as { type: string }).type = "ambient";
     const context = new AudioContext();
-    this.#context = context;
-    this.#ambience = context.createGain();
-    this.#ambience.gain.value = 0;
-    this.#ambience.connect(context.destination);
-    this.#effects = context.createGain();
-    this.#effects.gain.value = gainOf(this.#volumes.effects);
-    this.#effects.connect(context.destination);
-    if (this.#volumes.effects > 0) for (const source of Object.values(EFFECTS)) void this.#load(source);
-    this.#surround();
+    // Many sounds at once are held back a little, because past full scale they would crackle.
+    const limiter = new DynamicsCompressorNode(context, {
+      threshold: -8,
+      knee: 6,
+      ratio: 14,
+      attack: 0.002,
+      release: 0.2,
+    });
+    limiter.connect(context.destination);
+    const channel = (gain: number) => {
+      const node = new GainNode(context, { gain });
+      node.connect(limiter);
+      return node;
+    };
+    this.#stage = {
+      context,
+      channels: {
+        effects: channel(gainOf(this.#volumes.effects)),
+        music: channel(0),
+        ambience: channel(0),
+        fire: channel(0),
+      },
+    };
+    this.#follow(this.#stage);
   }
 
   set volumes(volumes: Volumes) {
     this.#volumes = volumes;
-    if (!this.#context) return;
-    this.#effects?.gain.setTargetAtTime(gainOf(volumes.effects), this.#context.currentTime, 0.05);
-    this.#surround();
+    if (this.#stage) this.#follow(this.#stage);
   }
 
   play(effect: Effect): void {
-    const context = this.#context;
-    if (!context || !this.#effects || this.#volumes.effects === 0 || context.state !== "running") return;
+    if (!this.#stage || this.#volumes.effects === 0) return;
+    const { context, channels } = this.#stage;
+    if (context.state !== "running") return;
     const asked = context.currentTime;
     if (asked - (this.#played.get(effect) ?? -1) < REPEAT) return;
     this.#played.set(effect, asked);
-    void this.#start(EFFECTS[effect], this.#effects, asked);
+    const versions: readonly string[] = EFFECTS[effect];
+    const turn = this.#turns.get(effect) ?? 0;
+    this.#turns.set(effect, turn + 1);
+    const source = versions[turn % versions.length];
+    if (source) void this.#start(source, channels.effects, asked);
   }
 
   /** Silent while the page is out of view. */
   set hidden(hidden: boolean) {
-    if (hidden) void this.#context?.suspend();
-    else void this.#context?.resume();
+    if (hidden) void this.#stage?.context.suspend();
+    else void this.#stage?.context.resume();
   }
 
-  /** Starts the ambience if it isn't running, and sets how loud it is. */
-  #surround(): void {
-    const { ambience } = this.#volumes;
-    if (!this.#context || !this.#ambience) return;
-    this.#ambience.gain.setTargetAtTime(gainOf(ambience), this.#context.currentTime, ambience > 0 ? 1.2 : 0.1);
-    if (ambience === 0 || this.#looping) return;
-    this.#looping = true;
-    for (const { source, volume } of LOOPS) void this.#loop(source, volume, this.#ambience);
-    this.#callLater();
+  /** Sets every channel's volume, and begins a channel the first time it can be heard. */
+  #follow({ context, channels }: Stage): void {
+    for (const channel of CHANNELS) {
+      const volume = this.#volumes[channel];
+      const slowly = !this.#begun.has(channel) && channel !== "effects";
+      channels[channel].gain.setTargetAtTime(gainOf(volume), context.currentTime, slowly ? 1.2 : 0.08);
+      if (volume === 0 || this.#begun.has(channel)) continue;
+      this.#begun.add(channel);
+      this.#begin(channel, channels[channel]);
+    }
   }
 
-  #callLater(): void {
-    clearTimeout(this.#call);
-    this.#call = setTimeout(
+  #begin(channel: Channel, to: GainNode): void {
+    if (channel === "effects") {
+      for (const versions of Object.values(EFFECTS)) for (const source of versions) void this.#load(source);
+    } else if (channel === "fire") {
+      void this.#loop(FIRE, to);
+    } else if (channel === "ambience") {
+      const gusts = new GainNode(to.context, { gain: 0.8 });
+      gusts.connect(to);
+      void this.#loop(WIND, gusts);
+      this.#every(GUST, () => {
+        gusts.gain.setTargetAtTime(0.45 + Math.random() * 0.55, to.context.currentTime, 1.5);
+      });
+      this.#hum(to);
+      this.#every(CALL, () => {
+        const source = pickOf(CALLS);
+        if (source && this.#audible("ambience")) void this.#start(source, to);
+      });
+    } else {
+      this.#playTune(to, Math.floor(Math.random() * TUNES.length), FIRST_TUNE);
+    }
+  }
+
+  /** The hum goes from one harmony to the next. */
+  #hum(to: GainNode): void {
+    this.#hums = HUMS.map((hum) => {
+      const level = new GainNode(to.context, { gain: 0 });
+      level.connect(to);
+      void this.#loop(hum, level);
+      return level;
+    });
+    this.#moveHum(to.context.currentTime);
+    this.#every(HARMONY, () => {
+      if (!this.#audible("ambience")) return;
+      this.#harmony = (this.#harmony + 1) % HUMS.length;
+      this.#moveHum(to.context.currentTime);
+    });
+  }
+
+  /** While the lute plays, the hum is quieter and stays on the first harmony, the lute's own. */
+  #moveHum(now: number): void {
+    const tune = this.#tuneEnds > now;
+    if (tune) this.#harmony = 0;
+    for (const [i, { gain }] of this.#hums.entries()) {
+      gain.setTargetAtTime(i !== this.#harmony ? 0 : tune ? HUM_UNDER_TUNE : 1, now, tune ? 0.9 : 2);
+    }
+  }
+
+  #playTune(to: GainNode, index: number, rest: number): void {
+    setTimeout(() => void this.#tryTune(to, index), rest * 1000);
+  }
+
+  async #tryTune(to: GainNode, index: number): Promise<void> {
+    const { context } = to;
+    const tune = TUNES[index];
+    // Not in silence, nor over the last tune, which waits while the page is out of view.
+    const free = () => this.#audible("music") && this.#tuneEnds <= context.currentTime;
+    if (tune && free()) {
+      this.#music ??= new Music(context, to);
+      await this.#music.prepare(tune);
+      if (free()) {
+        this.#tuneEnds = this.#music.play(tune, context.currentTime + HUM_AHEAD);
+        this.#moveHum(context.currentTime);
+        const next = nextTune(index, Math.random);
+        this.#playTune(to, next.index, this.#tuneEnds - context.currentTime + next.rest);
+        return;
+      }
+    }
+    this.#playTune(to, index, 5);
+  }
+
+  #audible(channel: Channel): boolean {
+    return this.#volumes[channel] > 0 && this.#stage?.context.state === "running";
+  }
+
+  #every([least, more]: readonly [number, number], act: () => void): void {
+    setTimeout(
       () => {
-        const source = CALLS[Math.floor(Math.random() * CALLS.length)];
-        const { ambience } = this.#volumes;
-        if (source && this.#ambience && ambience > 0 && this.#context?.state === "running") {
-          void this.#start(source, this.#ambience);
-        }
-        this.#callLater();
+        act();
+        this.#every([least, more], act);
       },
-      (CALL_WAIT + Math.random() * CALL_SPREAD) * 1000,
+      (least + Math.random() * more) * 1000,
     );
   }
 
-  async #loop(source: string, volume: number, to: GainNode): Promise<void> {
-    const sound = await this.#load(source);
-    if (!sound) return;
-    const level = to.context.createGain();
-    level.gain.value = volume;
-    level.connect(to);
-    const node = new AudioBufferSourceNode(to.context, {
-      buffer: sound,
-      loop: true,
-      loopStart: LOOP_START,
-      loopEnd: LOOP_END,
-    });
-    node.connect(level);
+  async #loop({ source, volume, length }: Loop, to: GainNode): Promise<void> {
+    const buffer = await this.#load(source);
+    if (!buffer) return;
+    const loopEnd = LOOP_START + length;
+    const node = new AudioBufferSourceNode(to.context, { buffer, loop: true, loopStart: LOOP_START, loopEnd });
+    node.connect(new GainNode(to.context, { gain: volume })).connect(to);
     node.start(0, LOOP_START);
   }
 
   /** Plays once. An effect that was `asked` for long ago, while it loaded, comes too late. */
   async #start(source: string, to: GainNode, asked?: number): Promise<void> {
-    const sound = await this.#load(source);
-    if (!sound || (asked !== undefined && to.context.currentTime - asked > 0.3)) return;
-    const node = new AudioBufferSourceNode(to.context, { buffer: sound });
+    const buffer = await this.#load(source);
+    if (!buffer || (asked !== undefined && to.context.currentTime - asked > 0.3)) return;
+    const node = new AudioBufferSourceNode(to.context, { buffer });
     node.connect(to);
     node.start();
   }
@@ -133,7 +241,7 @@ export class Player {
     const loading = (async () => {
       try {
         const response = await fetch(source);
-        return await this.#context?.decodeAudioData(await response.arrayBuffer());
+        return await this.#stage?.context.decodeAudioData(await response.arrayBuffer());
       } catch {
         // Try again the next time it is needed.
         this.#sounds.delete(source);

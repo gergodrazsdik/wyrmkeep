@@ -121,10 +121,20 @@ export interface Settings {
   readonly dots: boolean;
   /** Volumes, from 0 to 1. */
   readonly effectsVolume: number;
+  readonly musicVolume: number;
   readonly ambienceVolume: number;
+  readonly fireVolume: number;
 }
 
-const DEFAULTS: Settings = { language: null, effects: null, dots: true, effectsVolume: 0.8, ambienceVolume: 0.6 };
+const DEFAULTS: Settings = {
+  language: null,
+  effects: null,
+  dots: true,
+  effectsVolume: 0.8,
+  musicVolume: 0.5,
+  ambienceVolume: 0.6,
+  fireVolume: 0.7,
+};
 
 const volume = (value: unknown, otherwise: number): number =>
   typeof value === "number" && value >= 0 && value <= 1 ? value : otherwise;
@@ -140,6 +150,8 @@ export const SETTINGS: DocumentSpec<Settings> = {
     effects: typeof f.effects === "boolean" ? f.effects : DEFAULTS.effects,
     dots: typeof f.dots === "boolean" ? f.dots : DEFAULTS.dots,
     effectsVolume: volume(f.effectsVolume, DEFAULTS.effectsVolume),
+    musicVolume: volume(f.musicVolume, DEFAULTS.musicVolume),
+    fireVolume: volume(f.fireVolume, DEFAULTS.fireVolume),
     ambienceVolume: volume(f.ambienceVolume, DEFAULTS.ambienceVolume),
   }),
 };

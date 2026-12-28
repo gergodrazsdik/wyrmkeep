@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The browser smoke test, against the production build served with the Static Web App's headers.
 import { expect, test } from "@playwright/test";
-import { fixSeed } from "./seed";
+import { fixSeed } from "./helpers";
 
 test("loads from its own origin only, in its own fonts, without errors", async ({ page, baseURL }) => {
   const foreign: string[] = [];
@@ -30,6 +30,8 @@ test("loads from its own origin only, in its own fonts, without errors", async (
   expect(loaded).toContain("Grenze Gotisch");
   expect(loaded).toContain("Alegreya Sans");
   // The pictures are drawn, not only requested.
+  await page.getByRole("button", { name: "New game" }).click();
+  await page.getByRole("button", { name: /^Novice/ }).click();
   await expect(page.locator("[data-square]")).toHaveCount(49);
   const widths = await page
     .locator("img")
@@ -47,6 +49,6 @@ test.describe("in Hungarian", () => {
   test("follows the browser's language", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "hu");
-    await expect(page.getByRole("button", { name: "Tipp" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Új játék" })).toBeVisible();
   });
 });

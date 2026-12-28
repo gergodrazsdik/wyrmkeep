@@ -43,7 +43,7 @@ A board can be a row larger than its level's when a twist needs the room.
 | `src/game/` | Position, undo, clock, scoring, share codes, saving | `engine/`, `storage/` |
 | `src/storage/` | Versioned localStorage documents: game, scores, settings | nothing |
 | `src/effects/` | Canvas layers: fire, smoke, fog, portals, wraith, lanterns, 3D dragon | nothing |
-| `src/audio/` | Ambient sound and sound effects, their volumes | nothing |
+| `src/audio/` | Ambient sound, the lute's music and sound effects, their volumes | nothing |
 | `src/ui/` | Svelte screens and the board | all of the above |
 | `src/i18n/` | English and Hungarian texts, hint sentences | nothing |
 | `art/` | The programs that make the pictures (and sounds), run by hand, their output committed | nothing |

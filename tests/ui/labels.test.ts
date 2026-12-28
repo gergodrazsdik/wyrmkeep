@@ -4,7 +4,7 @@ import { generate, type Twist } from "../../src/engine/index.ts";
 import { Play } from "../../src/game/play.svelte.ts";
 import { catalogues } from "../../src/i18n/messages.ts";
 import { cluesOf, squareLabel } from "../../src/ui/play/labels.ts";
-import { clockTime } from "../../src/ui/play/time.ts";
+import { clockTime } from "../../src/ui/time.ts";
 
 const start = (seed: number, ...twists: Twist[]) => new Play(generate("novice", seed, twists));
 const label = (play: Play, cell: number, language: "en" | "hu" = "en") =>
@@ -54,6 +54,6 @@ describe("a square's spoken label", () => {
 
 describe("clockTime", () => {
   it("is minutes and seconds", () => {
-    expect([0, 67, 3600].map(clockTime)).toEqual(["00:00", "01:07", "60:00"]);
+    expect([0, 67, 3600].map(clockTime)).toEqual(["00:00", "01:07", "1:00:00"]);
   });
 });

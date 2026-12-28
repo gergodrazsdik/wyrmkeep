@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0020, F-0003, Q-0002, MT-0002.
+Next free IDs: T-0021, F-0003, Q-0002, MT-0002.
 
 ## Now
 
@@ -12,8 +12,7 @@ Next free IDs: T-0020, F-0003, Q-0002, MT-0002.
 
 - T-0012
 - T-0015
-- T-0013
-- T-0016
+- T-0020
 - T-0017
 - T-0018
 - T-0019
@@ -60,22 +59,23 @@ Done when nothing the prototype does is missing and the board has its sounds.
 - [x] F-0002 The browser tests counted 49 squares on a random first puzzle, but one with the knight's jump has 64. It failed the build of #14 on `main`. Fixed 2026-12-28 with a fixed seed, [#15](https://github.com/gergodrazsdik/wyrmkeep/pull/15)
 - [~] T-0012 `src/effects/`: the living board: fire, smoke, fog, portals, light, the wraith and moving dragons. [#16](https://github.com/gergodrazsdik/wyrmkeep/pull/16). Still to do: measure it on a real phone
 - [~] T-0015 `src/effects/`: above the board: the painted sky, castle and 3D dragon, the ivy and the moving carvings. [#17](https://github.com/gergodrazsdik/wyrmkeep/pull/17). Still to do: measure it on a real phone
-- [~] T-0013 `src/audio/`: ambient sound and sound effects, each with a volume. [#18](https://github.com/gergodrazsdik/wyrmkeep/pull/18). Still to do: the maintainer's verdict on the samples (Q-0001)
+- [x] T-0013 `src/audio/`: ambient sound and sound effects, each with a volume. Done 2026-12-28, [#18](https://github.com/gergodrazsdik/wyrmkeep/pull/18). The maintainer's notes on the samples are T-0020
+- [~] T-0020 The second round of sounds, after the maintainer's notes: new effects, clashes and roars of several lengths, a hum that changes its harmony, the fire apart from the wind, and old tunes on a lute. [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23). Still to do: the maintainer's verdict (Q-0001)
 
 ### Milestone 4: game shell
 
 Done when a solved puzzle shows in best times after a reload.
 
-- [~] T-0016 `src/storage/`, saving, scoring and share codes ([ADR 0002](adr/0002-share-codes.md)), without a screen. [#19](https://github.com/gergodrazsdik/wyrmkeep/pull/19)
-- [ ] T-0017 The addresses, Home, new game and settings, with the game saved and resumed
-- [ ] T-0018 Paused, solved and best times
-- [ ] T-0019 How to play, and sharing a puzzle or the game
+- [x] T-0016 `src/storage/`, saving, scoring and share codes ([ADR 0002](adr/0002-share-codes.md)), without a screen. Done 2026-12-28, [#19](https://github.com/gergodrazsdik/wyrmkeep/pull/19)
+- [~] T-0017 The addresses, Home, new game, settings and pause, with the game saved and resumed. [#20](https://github.com/gergodrazsdik/wyrmkeep/pull/20)
+- [~] T-0018 Solved and best times. [#21](https://github.com/gergodrazsdik/wyrmkeep/pull/21)
+- [~] T-0019 How to play, and sharing a puzzle or the game. [#22](https://github.com/gergodrazsdik/wyrmkeep/pull/22)
 
 Milestone 5 gets its tasks when milestone 4 is under way.
 
 ## Questions
 
-- [ ] Q-0001 Where do the sounds come from? Default: made by our own programs, like the art, with public domain recordings where those sound better. Decided on samples, in T-0013
+- [ ] Q-0001 Where do the sounds come from? Default: made by our own programs, like the art, with public domain recordings where those sound better. Decided on samples, in T-0020. The tunes are traditional and in the public domain, played by our own code
 
 ## Maintenance
 

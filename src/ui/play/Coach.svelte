@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- What the game has to say right now: a hint, what Check found, how to play, or the end. -->
+<!-- What the game has to say right now: a hint, what Check found, or how to play. -->
 <script lang="ts">
   import type { Play } from "../../game/play.svelte";
   import { describeStep } from "../../i18n/hints";
@@ -9,33 +9,26 @@
   interface Props {
     play: Play | undefined;
     casting: Casting | undefined;
-    /** The time with the hints' minutes, as text. */
-    time: string;
     m: Catalogue;
     language: Language;
     /** Starts the next puzzle. */
     next: () => void;
   }
-  const { play, casting, time, m, language, next }: Props = $props();
-
-  const solvedText = $derived.by(() => {
-    const count = play?.hints ?? 0;
-    const key = count === 0 ? "play.solvedTime" : count === 1 ? "play.solvedHintOne" : "play.solvedHints";
-    return fill(m[key], { time, count });
-  });
+  const { play, casting, m, language, next }: Props = $props();
 </script>
 
 <div class="coach" aria-live="polite">
   {#if casting?.failed}
     <p><b>{m["play.failed"]}</b></p>
+    <button class="button main" onclick={next}>{m["play.again"]}</button>
   {:else if casting || !play}
     <p><b>{m["play.casting"]}</b></p>
     {#if casting && casting.attempt > 1}
       <!-- Only for the eyes: it changes too often to be read out. -->
       <p class="quiet" aria-hidden="true">{fill(m["play.castingNote"], { count: casting.attempt - 1 })}</p>
     {/if}
-  {:else if play.solved}
-    <p><b>{m["play.solved"]}</b> {solvedText}</p>
+  {:else if play.revealed}
+    <p><b>{m["play.revealed"]}</b></p>
     <button class="button main" onclick={next}>{m["play.next"]}</button>
   {:else if play.hint}
     {const { step, haunted } = $derived(play.hint)}

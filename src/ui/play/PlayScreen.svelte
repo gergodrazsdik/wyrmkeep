@@ -1,99 +1,115 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- The game: the keep with its board, and beside it the parchment with the tools, the rules and a new puzzle. -->
+<!--
+  The game: the keep with its board, and beside it the parchment with the tools and the rules. The
+  address says what to play (src/game/link.ts): one puzzle, or any new one of a level, or without
+  either the saved game. Once the puzzle is known, the address becomes its link.
+-->
 <script lang="ts">
-  import { untrack } from "svelte";
-  import { Player, type Volumes } from "../../audio/player";
+  import { onMount, tick, untrack } from "svelte";
   import { soundsOf } from "../../audio/sounds";
-  import type { BoardEffects } from "../../effects/board";
-  import type { KeepEffects } from "../../effects/keep";
-  import { MAX_SEED, type Level } from "../../engine";
-  import { Clock } from "../../game/clock.svelte";
+  import type { Level } from "../../engine";
   import type { Changes } from "../../game/changes";
-  import { HINT_PENALTY, Play } from "../../game/play.svelte";
-  import { fill, type Catalogue, type Language } from "../../i18n/messages";
-  import type { EngineClient } from "../../worker/client";
+  import { Game, SAVE_EVERY, savedGame } from "../../game/game.svelte";
+  import { levelLink, puzzleLink, readLink } from "../../game/link";
+  import { fill } from "../../i18n/messages";
+  import Icon from "../components/Icon.svelte";
+  import { docs } from "../docs";
+  import { engine, makeAhead, newSeed } from "../engine";
+  import Keep from "../Keep.svelte";
+  import { living } from "../living.svelte";
+  import { prefs } from "../prefs.svelte";
+  import { router, type Route } from "../router.svelte";
+  import { player } from "../sound";
+  import { clockTime } from "../time";
   import Board from "./Board.svelte";
   import type { Casting } from "./casting";
   import Coach from "./Coach.svelte";
-  import Keep from "./Keep.svelte";
-  import NewPuzzle from "./NewPuzzle.svelte";
+  import Paused from "./Paused.svelte";
   import Rules from "./Rules.svelte";
-  import { clockTime } from "./time";
+  import Solved from "./Solved.svelte";
 
-  const { engine, m, language }: { engine: EngineClient; m: Catalogue; language: Language } = $props();
+  const { route }: { route: Route } = $props();
+  const m = $derived(prefs.m);
 
-  let play = $state.raw<Play>();
-  let clock = $state.raw(new Clock());
-  let casting = $state.raw<Casting | undefined>();
+  let game = $state.raw<Game>();
+  /** The level being played or made. */
   let level = $state<Level>("novice");
-  let dots = $state(true);
-  let effects = $state(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-  let living = $state.raw<typeof BoardEffects>();
-  let painter = $state.raw<typeof KeepEffects>();
+  let casting = $state.raw<Casting | undefined>();
+  /** The link's puzzle is from another version of the generator. */
+  let stale = $state(false);
+  let paused = $state(false);
+  let hidden = $state(document.hidden);
   let move = $state.raw<Changes>();
-  /** The seed of the puzzle being made ahead, by level. */
-  let ahead: { level: Level; seed: number } | undefined;
-  let keep = $state<HTMLElement>();
+  let pauseButton = $state<HTMLButtonElement>();
 
-  const randomSeed = () => Math.floor(Math.random() * (MAX_SEED + 1));
+  const play = $derived(game?.play);
   const busy = $derived(casting !== undefined && !casting.failed);
-  const ready = $derived(play !== undefined && !busy);
-  const time = $derived(clockTime(clock.seconds + (play?.hints ?? 0) * HINT_PENALTY));
+  const ready = $derived(play !== undefined && !busy && !paused);
+  const link = $derived(play ? puzzleLink(play.puzzle.level, play.puzzle.seed) : "/");
+  const time = $derived(clockTime(game?.time ?? 0));
 
-  async function cast(next: Level) {
-    const seed = ahead?.level === next ? ahead.seed : randomSeed();
-    const mine: Casting = { attempt: 0, failed: false };
-    casting = mine;
-    clock.stop();
-    // A later cast takes over.
-    let current = mine;
+  function begin(next: Game) {
+    game?.clock.stop();
+    game = next;
+    casting = undefined;
+    const { puzzle } = next.play;
+    level = puzzle.level;
+    router.amend(puzzleLink(level, puzzle.seed));
+    makeAhead(level);
+  }
+
+  /** Makes a puzzle. The one before stays on the board until it is there. */
+  async function cast(seed: number) {
+    let current: Casting = { attempt: 0, failed: false };
+    casting = current;
+    game?.clock.stop();
+    // A later cast takes over, and so does another screen.
     const isMine = () => casting === current;
     try {
-      const puzzle = await engine.generate(next, seed, (attempt) => {
+      const puzzle = await engine.generate(level, seed, (attempt) => {
         if (isMine()) casting = current = { attempt, failed: false };
       });
       if (!isMine()) return;
-      if (play) player.play("new");
-      play = new Play(puzzle);
-      clock = new Clock();
-      casting = undefined;
-      ahead = { level: next, seed: randomSeed() };
-      engine.makeAhead(ahead.level, ahead.seed);
+      if (game) player.play("new");
+      begin(new Game(puzzle, docs));
     } catch {
       if (isMine()) casting = { attempt: 0, failed: true };
     }
   }
-  void cast("novice");
 
-  // The sky and the effects load once there is a board to play on. Without them there are still pictures.
+  function load() {
+    const asked = readLink(route.params);
+    game?.save();
+    paused = false;
+    stale = asked.kind === "other-version";
+    if (asked.kind !== "none") ({ level } = asked);
+    if (stale) game = undefined;
+    if (stale) return;
+    const saved = asked.kind === "level" ? undefined : savedGame(docs, asked.kind === "puzzle" ? asked : undefined);
+    if (saved) begin(new Game(saved.puzzle, docs, saved));
+    else if (asked.kind === "none") router.go("/", { replace: true, sheet: "new" });
+    else void cast(asked.kind === "puzzle" ? asked.seed : newSeed(level));
+  }
+  const next = () => {
+    router.go(levelLink(level), { replace: true });
+  };
+
   $effect(() => {
-    if (!play || painter) return;
-    import("../../effects/keep").then(
-      (loaded) => {
-        painter = loaded.KeepEffects;
-      },
-      () => undefined,
-    );
+    if (route.visit >= 0) untrack(load);
   });
-  $effect(() => {
-    if (!effects || !play || living) return;
-    import("../../effects/board").then(
-      (loaded) => {
-        living = loaded.BoardEffects;
-      },
-      () => undefined,
-    );
+  onMount(() => () => {
+    casting = undefined;
+    game?.clock.stop();
+    game?.save();
   });
 
-  let hidden = $state(document.hidden);
-  let volumes = $state.raw<Volumes>({ effects: 0.8, ambience: 0.6 });
-  const player = new Player(untrack(() => volumes));
+  // The sky and the effects load once there is a board to play on.
   $effect(() => {
-    player.volumes = volumes;
+    if (!play) return;
+    living.loadKeep();
+    if (prefs.effects) living.loadBoard();
   });
-  $effect(() => {
-    player.hidden = hidden;
-  });
+
   $effect(() => {
     if (play?.hint) player.play("hint");
   });
@@ -103,53 +119,81 @@
 
   // The clock runs while there is something to solve and the page is in view.
   $effect(() => {
-    if (ready && !play?.solved && !hidden) clock.start();
-    else clock.stop();
+    if (ready && !play?.solved && !hidden) game?.clock.start();
+    else game?.clock.stop();
   });
 
-  const hint = () => void play?.askHint((position) => engine.hint(position)).catch(() => undefined);
-  function restart() {
-    play?.restart();
-    clock.stop();
-    clock = new Clock();
+  /** Saves after each move and hint, and now and then for the time. */
+  const saveAt = (...moment: readonly unknown[]) => {
+    if (moment.length > 0) untrack(() => game?.save());
+  };
+  $effect(() => {
+    if (game) saveAt(game.play.position, game.play.hints, Math.floor(game.clock.seconds / SAVE_EVERY));
+  });
+  $effect(() => {
+    if (play?.solved) untrack(() => game?.finish());
+  });
+
+  function resume() {
+    paused = false;
+    // The button is disabled until then.
+    void tick().then(() => pauseButton?.focus({ preventScroll: true }));
+  }
+  function reveal() {
+    resume();
+    game?.reveal();
   }
 
+  const hint = () => void play?.askHint((position) => engine.hint(position)).catch(() => undefined);
+
   function key(event: KeyboardEvent) {
-    if (!ready || event.altKey) return;
+    if (event.altKey) return;
     const pressed = event.key.toLowerCase();
-    if (pressed === "z" && !event.shiftKey) play?.undo();
-    else if (pressed === "h" && !event.ctrlKey && !event.metaKey) hint();
+    const plain = !event.ctrlKey && !event.metaKey;
+    if (pressed === "p" && plain && (ready || paused) && !play?.solved) {
+      if (paused) resume();
+      else paused = true;
+    } else if (!ready) return;
+    else if (pressed === "z" && !event.shiftKey) play?.undo();
+    else if (pressed === "h" && plain) hint();
     else return;
     event.preventDefault();
   }
 </script>
 
-<svelte:window
-  onkeydown={(event: KeyboardEvent) => {
-    player.wake();
-    key(event);
-  }}
-  onpointerup={() => {
-    player.wake();
-  }}
-/>
+<svelte:window onkeydown={key} onpagehide={() => game?.save()} />
 <svelte:document
   onvisibilitychange={() => {
     hidden = document.hidden;
+    if (hidden) game?.save();
   }}
 />
 
 <main>
-  <div class="hold" bind:this={keep}>
+  <div class="hold">
     <div class="keep">
-      <Keep {m} size={play?.puzzle.size ?? 7} effects={painter} moving={effects} {move}>
-        {#if play}
+      <Keep
+        {m}
+        title={fill(m["play.title"], { level: m[`level.${level}`] })}
+        size={paused || stale ? 0 : (play?.puzzle.size ?? 7)}
+        effects={living.keep}
+        moving={prefs.effects}
+        {move}
+      >
+        {#if stale}
+          <div class="pane">
+            <p>{m["play.stale"]}</p>
+            <a class="button main" href={levelLink(level)}>{m["play.staleNew"]}</a>
+          </div>
+        {:else if game && paused}
+          <Paused {game} {m} {link} onresume={resume} onreveal={reveal} />
+        {:else if play}
           {#key play}<Board
               {play}
               {m}
-              {dots}
+              dots={prefs.dots}
               {busy}
-              effects={effects ? living : undefined}
+              effects={prefs.effects ? living.board : undefined}
               onmove={(changes: Changes) => {
                 move = changes;
                 for (const sound of soundsOf(changes)) player.play(sound);
@@ -165,49 +209,65 @@
   <div class="book">
     <section class="leaf" aria-label={m["play.game"]}>
       <div class="status">
-        <b>{m[`level.${play?.puzzle.level ?? "novice"}`]}</b>
+        <a class="round" href="/" aria-label={m["nav.home"]}><Icon name="home" /></a>
+        <b>{m[`level.${level}`]}</b>
         <span class="time" role="timer" aria-label={m["play.time"]}>{time}</span>
-      </div>
-      <p class="quiet">
-        {#if play}
-          {fill(m["play.placed"], { placed: play.position.dragons.length, total: play.puzzle.size })} · {play.puzzle.twists
-            .map((twist) => m[`twist.${twist}`])
-            .join(" + ") || m["play.plain"]}
-        {/if}
-      </p>
-      <div class="tools">
         <button
-          class="button"
-          disabled={!ready || play?.history.length === 0}
-          onclick={() => {
-            play?.undo();
-          }}
-        >
-          {m["play.undo"]}
-        </button>
-        <button class="button" disabled={!ready} onclick={restart}>{m["play.restart"]}</button>
-        <button
-          class="button"
+          class="round"
+          aria-label={m["play.pause"]}
           disabled={!ready || play?.solved}
+          bind:this={pauseButton}
           onclick={() => {
-            play?.check();
+            paused = true;
           }}
         >
-          {m["play.check"]}
+          <Icon name="pause" />
         </button>
-        <button class="button main" disabled={!ready || play?.solved} onclick={hint}>{m["play.hint"]}</button>
       </div>
-      <Coach {play} {casting} {time} {m} {language} next={() => void cast(play?.puzzle.level ?? level)} />
+      {#if game?.recorded}
+        <Solved recorded={game.recorded} {m} {link} {next} />
+      {:else}
+        <p class="quiet">
+          {#if play}
+            {fill(m["play.placed"], { placed: play.position.dragons.length, total: play.puzzle.size })} · {play.puzzle.twists
+              .map((twist) => m[`twist.${twist}`])
+              .join(" + ") || m["play.plain"]}
+          {/if}
+        </p>
+        <div class="tools">
+          <button
+            class="button"
+            disabled={!ready || play?.solved || play?.history.length === 0}
+            onclick={() => {
+              play?.undo();
+            }}
+          >
+            {m["play.undo"]}
+          </button>
+          <button
+            class="button"
+            disabled={!ready}
+            onclick={() => {
+              game?.restart();
+            }}
+          >
+            {m["play.restart"]}
+          </button>
+          <button
+            class="button"
+            disabled={!ready || play?.solved}
+            onclick={() => {
+              play?.check();
+            }}
+          >
+            {m["play.check"]}
+          </button>
+          <button class="button main" disabled={!ready || play?.solved} onclick={hint}>{m["play.hint"]}</button>
+        </div>
+        {#if !stale}<Coach {play} {casting} {m} language={prefs.language} {next} />{/if}
+      {/if}
     </section>
-    {#if play}<Rules {play} {m} bind:dots bind:effects bind:volumes />{/if}
-    <NewPuzzle
-      {m}
-      bind:level
-      cast={() => {
-        void cast(level);
-        keep?.scrollIntoView({ block: "nearest" });
-      }}
-    />
+    {#if play}<Rules {play} {m} />{/if}
   </div>
 </main>
 
@@ -245,9 +305,8 @@
 
   .status {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
+    align-items: center;
+    gap: 0.75rem;
   }
 
   .status b {
@@ -255,6 +314,7 @@
   }
 
   .time {
+    margin-left: auto;
     font-size: 1.3rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
