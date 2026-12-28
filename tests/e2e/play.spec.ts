@@ -120,7 +120,7 @@ test("a level can be picked", async ({ page }) => {
 
 test("a dragon comes alive on the canvas", async ({ page }) => {
   await open(page);
-  const over = page.locator("canvas.over");
+  const over = page.locator(".stage canvas.over");
   await expect(over).toBeAttached();
   await page.locator(`[data-square="${await freeRun(page)}"]`).focus();
   await page.keyboard.press("d");
@@ -150,4 +150,17 @@ test("with reduced motion the effects stay off and don't load", async ({ page })
   await page.keyboard.press("d");
   await expect(page.locator("[data-square] .dragon")).toHaveCount(1);
   expect(loaded.filter((path) => path.includes("/board-"))).toEqual([]);
+});
+
+test("the sky is painted, and stands still with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  // The simpler picture gives way to the painted one.
+  await expect(page.locator(".keep image")).toHaveCount(0);
+  const frame = () =>
+    page.locator(".keep canvas.over").evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL().length);
+  const before = await frame();
+  expect(before).toBeGreaterThan(50_000);
+  await page.waitForTimeout(300);
+  expect(await frame()).toBe(before);
 });

@@ -8,7 +8,7 @@
   import type { BoardEffects } from "../../effects/board";
   import { paintGlass } from "../../effects/glass";
   import { ray } from "../../engine";
-  import { changesBetween } from "../../game/changes";
+  import { changesBetween, type Changes } from "../../game/changes";
   import type { Play } from "../../game/play.svelte";
   import type { Catalogue } from "../../i18n/messages";
   import ClueArt from "./ClueArt.svelte";
@@ -25,8 +25,10 @@
     busy: boolean;
     /** What brings the board to life. Without it, dragons and portals are still pictures. */
     effects: typeof BoardEffects | undefined;
+    /** Told what each move did. */
+    onmove: (changes: Changes) => void;
   }
-  const { play, m, dots, busy, effects }: Props = $props();
+  const { play, m, dots, busy, effects, onmove }: Props = $props();
 
   const size = $derived(play.puzzle.size);
   const clues = $derived(cluesOf(play));
@@ -102,8 +104,10 @@
       wraith: hauntedSquare === -1 ? undefined : hauntedSquare,
       solved: play.solved,
     };
+    const changes = changesBetween(play.puzzle, play.layout, before, position);
+    if (position !== before) onmove(changes);
     if (alive) {
-      alive.show(view, alive === told ? changesBetween(play.puzzle, play.layout, before, position) : undefined);
+      alive.show(view, alive === told ? changes : undefined);
       if (unveil) alive.unveil();
       unveil = false;
       told = alive;

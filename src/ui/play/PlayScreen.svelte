@@ -2,8 +2,10 @@
 <!-- The game: the keep with its board, and beside it the parchment with the tools, the rules and a new puzzle. -->
 <script lang="ts">
   import type { BoardEffects } from "../../effects/board";
+  import type { KeepEffects } from "../../effects/keep";
   import { MAX_SEED, type Level } from "../../engine";
   import { Clock } from "../../game/clock.svelte";
+  import type { Changes } from "../../game/changes";
   import { HINT_PENALTY, Play } from "../../game/play.svelte";
   import { fill, type Catalogue, type Language } from "../../i18n/messages";
   import type { EngineClient } from "../../worker/client";
@@ -24,6 +26,8 @@
   let dots = $state(true);
   let effects = $state(!matchMedia("(prefers-reduced-motion: reduce)").matches);
   let living = $state.raw<typeof BoardEffects>();
+  let painter = $state.raw<typeof KeepEffects>();
+  let move = $state.raw<Changes>();
   /** The seed of the puzzle being made ahead, by level. */
   let ahead: { level: Level; seed: number } | undefined;
   let keep = $state<HTMLElement>();
@@ -57,7 +61,16 @@
   }
   void cast("novice");
 
-  // The effects load once there is a board to play on. Without them it shows still pictures.
+  // The sky and the effects load once there is a board to play on. Without them there are still pictures.
+  $effect(() => {
+    if (!play || painter) return;
+    import("../../effects/keep").then(
+      (loaded) => {
+        painter = loaded.KeepEffects;
+      },
+      () => undefined,
+    );
+  });
   $effect(() => {
     if (!effects || !play || living) return;
     import("../../effects/board").then(
@@ -102,9 +115,18 @@
 <main>
   <div class="hold" bind:this={keep}>
     <div class="keep">
-      <Keep {m} size={play?.puzzle.size ?? 7}>
+      <Keep {m} size={play?.puzzle.size ?? 7} effects={painter} moving={effects} {move}>
         {#if play}
-          {#key play}<Board {play} {m} {dots} {busy} effects={effects ? living : undefined} />{/key}
+          {#key play}<Board
+              {play}
+              {m}
+              {dots}
+              {busy}
+              effects={effects ? living : undefined}
+              onmove={(changes: Changes) => {
+                move = changes;
+              }}
+            />{/key}
         {:else}
           <div class="empty"></div>
         {/if}

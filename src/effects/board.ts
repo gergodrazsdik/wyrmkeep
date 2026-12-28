@@ -75,6 +75,9 @@ const SETTLED = 9;
 const PARTICLES = 950;
 const PARTICLES_ON_A_PHONE = 520;
 
+/** Shared by every board, so that a new puzzle keeps the lighter setting. */
+const pace = new Pace();
+
 /** Moves a value towards another, faster with a higher rate. */
 const towards = (from: number, to: number, rate: number, dt: number) => from + (to - from) * (1 - Math.exp(-rate * dt));
 
@@ -89,7 +92,6 @@ export class BoardEffects {
   #dragons = new Map<number, Dragon>();
   #jobs: Job[] = [];
   #particles = new Particles(0, 1);
-  #pace = new Pace();
   #fog: Fog;
   #wraith = new Image();
   #casting: Casting | undefined;
@@ -131,11 +133,11 @@ export class BoardEffects {
     this.#width = width;
     this.#side = width / this.#plan.size;
     this.#margin = Math.round(width * MARGIN);
-    this.#ratio = Math.max(1, Math.min(2, window.devicePixelRatio) * this.#pace.quality);
+    this.#ratio = Math.max(1, Math.min(2, window.devicePixelRatio) * pace.quality);
     this.#under.width = this.#under.height = Math.round(width * this.#ratio);
     this.#over.width = this.#over.height = Math.round((width + this.#margin * 2) * this.#ratio);
     this.#particles.unit = this.#side;
-    this.#particles.limit = (window.innerWidth < 600 ? PARTICLES_ON_A_PHONE : PARTICLES) * this.#pace.quality;
+    this.#particles.limit = (window.innerWidth < 600 ? PARTICLES_ON_A_PHONE : PARTICLES) * pace.quality;
     this.#fog.resize(this.#side, this.#ratio);
     this.#casting = cast(this.#side, this.#ratio);
     // Resizing cleared the canvases.
@@ -432,7 +434,7 @@ export class BoardEffects {
     const since = (time - this.#last) / 1000;
     this.#last = time;
     this.#waited += Math.min(0.05, since);
-    const lighter = this.#pace.frame(since);
+    const lighter = pace.frame(since);
     if (lighter) this.resize(this.#width);
     if (this.#isBusy() || this.#waited > CALM_FRAME) {
       this.#paint(Math.min(0.05, this.#waited));

@@ -1,18 +1,68 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The window: the night sky with the title, the carved oak frame, and the board in it. -->
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
+  import type { KeepEffects } from "../../effects/keep";
+  import type { Changes } from "../../game/changes";
   import frame from "../../assets/carving/frame.webp";
   import castle from "../../assets/castle.svg";
   import type { Catalogue } from "../../i18n/messages";
-  import { PARTS, WINDOWS } from "./carving";
+  import { PARTS, WINDOWS } from "../../assets/frame";
 
-  const { m, size, children }: { m: Catalogue; size: number; children: Snippet } = $props();
+  interface Props {
+    m: Catalogue;
+    size: number;
+    /** What paints the sky and the ivy. Until it is there, a simpler sky stands in. */
+    effects: typeof KeepEffects | undefined;
+    /** Whether the painted sky and the carvings move. */
+    moving: boolean;
+    /** What the last move did. */
+    move: Changes | undefined;
+    children: Snippet;
+  }
+  const { m, size, effects, moving, move, children }: Props = $props();
 
   const lines = $derived(Array.from({ length: size }, (_, i) => i));
+
+  let scene = $state<HTMLCanvasElement>();
+  let sky = $state<HTMLCanvasElement>();
+  let over = $state<HTMLCanvasElement>();
+  let width = $state(0);
+  let height = $state(0);
+  let alive = $state.raw<KeepEffects>();
+
+  $effect(() => {
+    if (!effects || !scene || !sky || !over) return;
+    let running: KeepEffects | undefined;
+    let stopped = false;
+    effects.start(scene, sky, over, moving).then(
+      (started) => {
+        running = started;
+        if (stopped) started.stop();
+        else alive = started;
+      },
+      () => undefined,
+    );
+    return () => {
+      stopped = true;
+      running?.stop();
+    };
+  });
+  $effect(() => {
+    if (width && height) alive?.resize(width, height);
+  });
+
+  // The carved dragons hear what a move did on the board.
+  $effect(() => {
+    if (move) untrack(() => alive)?.react(move);
+  });
 </script>
 
-<div class="keep">
+<div class="keep" bind:clientWidth={width} bind:clientHeight={height}>
+  {#if effects}
+    <canvas class="painted" bind:this={scene} aria-hidden="true"></canvas>
+    <canvas class="painted" bind:this={sky} aria-hidden="true"></canvas>
+  {/if}
   <svg class="sky" viewBox="0 0 600 244" aria-hidden="true">
     <defs>
       <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
@@ -34,27 +84,31 @@
       </linearGradient>
       <clipPath id="arch"><path d="M56 249V199C89 125 188 90 300 90S511 125 544 199V249Z" /></clipPath>
     </defs>
-    <g clip-path="url(#arch)">
-      <rect width="600" height="244" fill="url(#night)" />
-      <circle cx="452" cy="152" r="80" fill="url(#moon)" />
-      <image href={castle} x="60" y="100" width="480" height="170" preserveAspectRatio="none" />
-    </g>
+    {#if !alive}
+      <g clip-path="url(#arch)">
+        <rect width="600" height="244" fill="url(#night)" />
+        <circle cx="452" cy="152" r="80" fill="url(#moon)" />
+        <image href={castle} x="60" y="100" width="480" height="170" preserveAspectRatio="none" />
+      </g>
+    {/if}
     <text class="edge" x="288" y="202">{m["app.name"]}</text>
     <text x="288" y="202">{m["app.name"]}</text>
   </svg>
   <h1>{m["app.name"]}</h1>
   <img class="frame" src={frame} alt="" width="1361" height="1792" />
-  <svg class="parts" viewBox="0 0 600 244" aria-hidden="true">
-    {#each WINDOWS as [x = 0, y = 0, width = 0, height = 0], i (i)}
-      <ellipse class="window" cx={x} cy={y} rx={width} ry={height} />
-    {/each}
-    {#each PARTS as { picture, x, y, width, height, eye } (picture)}
-      <image href={picture} {x} {y} {width} {height} preserveAspectRatio="none" />
-      {#if eye}
-        <ellipse cx={eye[0]} cy={eye[1]} rx={eye[2]} ry={(eye[2] ?? 0) * 0.78} fill="#ffc94d" />
-      {/if}
-    {/each}
-  </svg>
+  {#if !alive}
+    <svg class="parts" viewBox="0 0 600 244" aria-hidden="true">
+      {#each WINDOWS as [x = 0, y = 0, width = 0, height = 0], i (i)}
+        <ellipse class="window" cx={x} cy={y} rx={width} ry={height} />
+      {/each}
+      {#each PARTS as { picture, x, y, width, height, eye } (picture)}
+        <image href={picture} {x} {y} {width} {height} preserveAspectRatio="none" />
+        {#if eye}
+          <ellipse cx={eye[0]} cy={eye[1]} rx={eye[2]} ry={eye[2] * 0.78} fill="#ffc94d" />
+        {/if}
+      {/each}
+    </svg>
+  {/if}
   <div class="inside">
     <div class="columns" aria-hidden="true" style:grid-template-columns="repeat({size}, 1fr)">
       {#each lines as i (i)}<span>{String.fromCharCode(65 + i)}</span>{/each}
@@ -66,6 +120,7 @@
       {@render children()}
     </div>
   </div>
+  {#if effects}<canvas class="over" bind:this={over} aria-hidden="true"></canvas>{/if}
 </div>
 
 <style>
@@ -74,7 +129,28 @@
     container-type: inline-size;
   }
 
+  .painted {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 600 / 244;
+  }
+
+  /* MARGIN in effects/keep.ts, on every side. */
+  .over {
+    --margin: calc(100cqw * 28 / 600);
+
+    position: absolute;
+    top: calc(var(--margin) * -1);
+    left: calc(var(--margin) * -1);
+    width: calc(100% + var(--margin) * 2);
+    height: calc(100% + var(--margin) * 2);
+    pointer-events: none;
+  }
+
   .sky {
+    position: relative;
     display: block;
     width: 100%;
     height: auto;
