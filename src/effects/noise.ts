@@ -38,6 +38,14 @@ export function noise(size: number, cells: number, seed: number): Float32Array {
   return out.map((value) => value / sum);
 }
 
+/** A canvas that is never on the page, at least one pixel each way. */
+export function offscreen(width: number, height = width): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  return canvas;
+}
+
 export function context(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const found = canvas.getContext("2d");
   if (!found) throw new Error("no 2D canvas");
@@ -46,8 +54,7 @@ export function context(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 
 /** A grey texture to blend over colours. `contrast` above 1 pushes it towards black and white. */
 export function grain(size: number, cells: number, seed: number, contrast: number): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
+  const canvas = offscreen(size);
   const g = context(canvas);
   const image = g.createImageData(size, size);
   // Clamped to 0 to 255 by the array.

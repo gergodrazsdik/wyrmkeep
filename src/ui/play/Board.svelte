@@ -5,11 +5,15 @@
   import dot from "../../assets/marks/dot.webp";
   import wraith from "../../assets/carving/wraith.webp";
   import { SILHOUETTES } from "../../assets/silhouettes";
+  import type { BoardEffects } from "../../effects/board";
   import { paintGlass } from "../../effects/glass";
+  import { ray } from "../../engine";
+  import { changesBetween } from "../../game/changes";
   import type { Play } from "../../game/play.svelte";
   import type { Catalogue } from "../../i18n/messages";
   import ClueArt from "./ClueArt.svelte";
   import { GLASS } from "./colours";
+  import { untrack } from "svelte";
   import { cluesOf, inFog, squareLabel } from "./labels";
 
   interface Props {
@@ -19,8 +23,10 @@
     dots: boolean;
     /** A new puzzle is being made. */
     busy: boolean;
+    /** What brings the board to life. Without it, dragons and portals are still pictures. */
+    effects: typeof BoardEffects | undefined;
   }
-  const { play, m, dots, busy }: Props = $props();
+  const { play, m, dots, busy, effects }: Props = $props();
 
   const size = $derived(play.puzzle.size);
   const clues = $derived(cluesOf(play));
@@ -33,7 +39,10 @@
 
   let board = $state<HTMLElement>();
   let canvas = $state<HTMLCanvasElement>();
+  let under = $state<HTMLCanvasElement>();
+  let over = $state<HTMLCanvasElement>();
   let width = $state(0);
+  let alive = $state.raw<BoardEffects>();
   /** The square that Tab goes to. */
   let current = $state(0);
 
@@ -51,6 +60,55 @@
       width,
       Math.min(2, window.devicePixelRatio),
     );
+  });
+
+  // The effects: started and stopped, fitted to the glass, and told about every move.
+  // A puzzle that comes while they run rolls in behind smoke.
+  let unveil = untrack(() => effects !== undefined);
+  let told: BoardEffects | undefined;
+  let before = untrack(() => play.position);
+  $effect(() => {
+    if (!effects || !under || !over) return;
+    const { puzzle } = play;
+    const plan = {
+      size,
+      fog: puzzle.fog,
+      beams: puzzle.lanterns.map(
+        ({ cell, direction }) => [cell, ray(cell, direction, puzzle.size).at(-1) ?? cell] as const,
+      ),
+      portals: puzzle.portals.flat(),
+    };
+    const running = new effects(
+      under,
+      over,
+      plan,
+      untrack(() => play.solved),
+    );
+    alive = running;
+    return () => {
+      running.stop();
+      alive = undefined;
+    };
+  });
+  $effect(() => {
+    if (width) alive?.resize(width);
+  });
+  $effect(() => {
+    const { position } = play;
+    const view = {
+      dragons: position.dragons,
+      clashing: play.clashing,
+      beckoning: step?.place ?? [],
+      wraith: hauntedSquare === -1 ? undefined : hauntedSquare,
+      solved: play.solved,
+    };
+    if (alive) {
+      alive.show(view, alive === told ? changesBetween(play.puzzle, play.layout, before, position) : undefined);
+      if (unveil) alive.unveil();
+      unveil = false;
+      told = alive;
+    }
+    before = position;
   });
 
   function squareAt(event: PointerEvent): number | undefined {
@@ -120,6 +178,7 @@
 
 <div class={["stage", { busy }]} bind:clientWidth={width}>
   <canvas bind:this={canvas} aria-hidden="true"></canvas>
+  {#if effects}<canvas bind:this={under} aria-hidden="true"></canvas>{/if}
   <div
     class="board"
     role="group"
@@ -153,14 +212,14 @@
           key(event, cell);
         }}
       >
-        {#if clue}<ClueArt {clue} />{/if}
-        {#if content === "dragon"}
+        {#if clue}<ClueArt {clue} still={!alive} />{/if}
+        {#if content === "dragon" && !alive}
           <svg class="dragon" viewBox="-20 -20 552 552" aria-hidden="true">
             <path d={SILHOUETTES.dragon} />
             <ellipse cx="319" cy="72" rx="17" ry="10" transform="rotate(20 319 72)" fill="#ffd24a" />
             <ellipse cx="321" cy="72" rx="4" ry="9" fill="#180810" />
           </svg>
-        {:else if cell === hauntedSquare}
+        {:else if cell === hauntedSquare && !alive}
           <img class="wraith" src={wraith} alt="" />
         {:else if content === "mark"}
           <img src={cross} alt="" />
@@ -170,6 +229,7 @@
       </button>
     {/each}
   </div>
+  {#if effects}<canvas class="over" bind:this={over} aria-hidden="true"></canvas>{/if}
 </div>
 
 <style>
@@ -189,6 +249,14 @@
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+
+  /* Fire and smoke reach past the glass (MARGIN in effects/board.ts). */
+  .over {
+    inset: -16%;
+    width: 132%;
+    height: 132%;
+    pointer-events: none;
   }
 
   .board {

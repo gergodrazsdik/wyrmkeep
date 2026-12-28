@@ -10,8 +10,10 @@
     play: Play;
     m: Catalogue;
     dots: boolean;
+    /** Fire, smoke and movement. */
+    effects: boolean;
   }
-  let { play, m, dots = $bindable() }: Props = $props();
+  let { play, m, dots = $bindable(), effects = $bindable() }: Props = $props();
 
   const SIGN: Partial<Record<Twist, Silhouette>> = {
     fire: "fire",
@@ -47,6 +49,7 @@
     {/each}
   </ul>
   <label><input type="checkbox" bind:checked={dots} />{m["play.dots"]}</label>
+  <label><input type="checkbox" bind:checked={effects} />{m["play.effects"]}</label>
 </section>
 
 <style>
