@@ -2,7 +2,9 @@
 import { mount } from "svelte";
 import { catalogues, pickLanguage } from "./i18n/messages";
 import "./styles/base.css";
-import Placeholder from "./ui/Placeholder.svelte";
+import "./styles/parchment.css";
+import PlayScreen from "./ui/play/PlayScreen.svelte";
+import { startEngine } from "./worker/client";
 
 const target = document.getElementById("app");
 if (!target) throw new Error("#app is missing from index.html");
@@ -12,4 +14,4 @@ const m = catalogues[language];
 document.documentElement.lang = language;
 document.title = m["app.title"];
 
-mount(Placeholder, { target, props: { m } });
+mount(PlayScreen, { target, props: { engine: startEngine(), m, language } });

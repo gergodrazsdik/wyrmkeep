@@ -16,12 +16,13 @@ const viewports = [
 
 for (const locale of ["en-US", "hu-HU"]) {
   for (const { name, ...viewport } of viewports) {
-    test(`home at ${name} in ${locale}`, async ({ browser }) => {
+    test(`play at ${name} in ${locale}`, async ({ browser }) => {
       const context = await browser.newContext({ viewport, locale, deviceScaleFactor: 2 });
       const page = await context.newPage();
       await page.goto("/");
+      await page.locator("[data-square]").first().waitFor();
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `${out}/home-${name}-${locale.slice(0, 2)}.png`, fullPage: true });
+      await page.screenshot({ path: `${out}/play-${name}-${locale.slice(0, 2)}.png`, fullPage: true });
       await context.close();
     });
   }

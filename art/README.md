@@ -7,6 +7,7 @@ The programs that draw the game's pictures. Their output is committed, so buildi
 | `silhouettes.py` | `just silhouettes` | `src/assets/silhouettes.ts`: the dragon and the twists' signs, as SVG paths |
 | `carving/frame.py` | `just carving` | `src/assets/carving/`: the oak frame, its moving heads and wings, the ivy leaves, and `frame.json`, which says where they go |
 | `carving/gothic.py` | `just carving` | `src/assets/carving/`: the tombstone (`stone.webp`) and the wraith |
+| `marks.py` | `just marks` | `src/assets/marks/`: the carved cross and dot, and the parchment |
 
 `carving/relief.py` is the shared carving tool: a height map with tubes, plates, leaves and towers, lit from the upper left. `carving/emblems.py` puts the silhouettes on the frame's shields.
 

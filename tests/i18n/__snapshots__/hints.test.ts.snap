@@ -9,8 +9,8 @@ exports[`hint sentences > tell a portal without its twin 1`] = `
 
 exports[`hint sentences > tell both chambers empty 1`] = `
 [
-  "The Amber chamber has no free square, so it is the haunted one, and every other chamber holds a dragon. With a dragon on any one of B1 and C1, the Rose chamber and the Pearl chamber would both be empty, and only one chamber is haunted. B1 and C1 are out.",
-  "A borostyán teremben nincs szabad mező, ezért ez a kísértetjárta, és minden más teremben áll sárkány. Ha B1 és C1 bármelyikén sárkány állna, a rózsaszín terem és a gyöngy terem is üres maradna, pedig csak egy terem kísértetjárta. B1 és C1 kiesik.",
+  "The Amber chamber has no free square, so it is the haunted one, and every other chamber holds a dragon. With a dragon on any one of B1 and C1, the Rose quartz chamber and the Pearl chamber would both be empty, and only one chamber is haunted. B1 and C1 are out.",
+  "A borostyán teremben nincs szabad mező, ezért ez a kísértetjárta, és minden más teremben áll sárkány. Ha B1 és C1 bármelyikén sárkány állna, a rózsakvarc terem és a gyöngy terem is üres maradna, pedig csak egy terem kísértetjárta. B1 és C1 kiesik.",
 ]
 `;
 
