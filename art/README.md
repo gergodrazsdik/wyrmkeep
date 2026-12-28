@@ -8,7 +8,7 @@ The programs that draw the game's pictures. Their output is committed, so buildi
 | `carving/frame.py` | `just carving` | `src/assets/carving/`: the oak frame, its moving heads and wings, the ivy leaves, and `frame.json`, which says where they go |
 | `carving/gothic.py` | `just carving` | `src/assets/carving/`: the tombstone (`stone.webp`) and the wraith |
 | `marks.py` | `just marks` | `src/assets/marks/`: the carved cross and dot, and the parchment |
-| `sounds.py` | `just sounds` | `src/assets/sounds/`: the effects, the wind, the hum and the far calls. Needs ffmpeg |
+| `sounds.py` | `just sounds` | `src/assets/sounds/`: the effects, the wind, the fire, the hum's four harmonies and the far calls. Needs ffmpeg. The music has no files: `src/audio/lute.ts` plays it from the notes in `src/audio/tunes.ts` |
 
 `carving/relief.py` is the shared carving tool: a height map with tubes, plates, leaves and towers, lit from the upper left. `carving/emblems.py` puts the silhouettes on the frame's shields.
 

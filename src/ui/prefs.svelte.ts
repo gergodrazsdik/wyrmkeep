@@ -21,7 +21,9 @@ class Prefs {
   readonly dots: boolean = $derived(this.#saved.dots);
   readonly volumes: Volumes = $derived({
     effects: this.#saved.effectsVolume,
+    music: this.#saved.musicVolume,
     ambience: this.#saved.ambienceVolume,
+    fire: this.#saved.fireVolume,
   });
 
   change(change: Partial<Settings>): void {

@@ -173,14 +173,14 @@ test("sound waits for the first press, then loads", async ({ page }) => {
   });
   page.on("pageerror", (error) => errors.push(error.message));
   // With the background off, only the effects load.
-  await settle(page, { ambienceVolume: 0 });
+  await settle(page, { ambienceVolume: 0, fireVolume: 0 });
   await open(page);
   expect(loaded).toEqual([]);
   await page.locator(`[data-square="${await freeRun(page)}"]`).click();
-  await expect.poll(() => loaded.length).toBe(10);
+  await expect.poll(() => loaded.length).toBe(11);
   await page.getByRole("button", { name: "Pause" }).click();
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByLabel("Background sounds").fill("0.5");
-  await expect.poll(() => loaded.length).toBe(12);
+  await page.getByLabel("Night sounds").fill("0.5");
+  await expect.poll(() => loaded.length).toBe(16);
   expect(errors).toEqual([]);
 });

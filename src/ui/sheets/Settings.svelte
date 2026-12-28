@@ -9,6 +9,19 @@
   import { player } from "../sound";
 
   const m = $derived(prefs.m);
+
+  const VOLUMES = [
+    ["effects", "effectsVolume"],
+    ["music", "musicVolume"],
+    ["ambience", "ambienceVolume"],
+    ["fire", "fireVolume"],
+  ] as const;
+  const TITLES = {
+    effects: "settings.volumeEffects",
+    music: "settings.volumeMusic",
+    ambience: "settings.volumeAmbience",
+    fire: "settings.volumeFire",
+  } as const;
 </script>
 
 <Page title={m["nav.settings"]}>
@@ -56,34 +69,25 @@
   <section class="leaf" aria-labelledby="sound">
     <h2 id="sound">{m["settings.sound"]}</h2>
     <div class="volumes">
-      <label for="volume-effects">{m["settings.volumeEffects"]}</label>
-      <input
-        id="volume-effects"
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
-        value={prefs.volumes.effects}
-        oninput={(event) => {
-          prefs.change({ effectsVolume: event.currentTarget.valueAsNumber });
-        }}
-        onchange={() => {
-          player.play("land");
-        }}
-      />
-      <label for="volume-ambience">{m["settings.volumeAmbience"]}</label>
-      <input
-        id="volume-ambience"
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
-        value={prefs.volumes.ambience}
-        oninput={(event) => {
-          prefs.change({ ambienceVolume: event.currentTarget.valueAsNumber });
-        }}
-      />
+      {#each VOLUMES as [name, field] (name)}
+        <label for="volume-{name}">{m[TITLES[name]]}</label>
+        <input
+          id="volume-{name}"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value={prefs.volumes[name]}
+          oninput={(event) => {
+            prefs.change({ [field]: event.currentTarget.valueAsNumber });
+          }}
+          onchange={() => {
+            if (name === "effects") player.play("land");
+          }}
+        />
+      {/each}
     </div>
+    <p class="quiet">{m["settings.music"]}</p>
   </section>
 
   <section class="leaf" aria-labelledby="about">

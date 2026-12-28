@@ -31,7 +31,10 @@ const en = {
   "settings.dots": "Mark guarded squares with a dot",
   "settings.sound": "Sound",
   "settings.volumeEffects": "Sound effects",
-  "settings.volumeAmbience": "Background sounds",
+  "settings.volumeMusic": "Music",
+  "settings.volumeAmbience": "Night sounds",
+  "settings.volumeFire": "Crackling fire",
+  "settings.music": "The tunes are Scarborough Fair and Greensleeves, both centuries old, and one of our own.",
 
   "nav.scores": "Best times",
   "solved.record": "New record",
@@ -286,7 +289,10 @@ const hu: Catalogue = {
   "settings.dots": "Az őrzött mezők jelölése ponttal",
   "settings.sound": "Hang",
   "settings.volumeEffects": "Hanghatások",
-  "settings.volumeAmbience": "Háttérhangok",
+  "settings.volumeMusic": "Zene",
+  "settings.volumeAmbience": "Az éjszaka hangjai",
+  "settings.volumeFire": "Pattogó tűz",
+  "settings.music": "A dallamok: a több száz éves Scarborough Fair és Greensleeves, meg egy saját.",
 
   "nav.scores": "Legjobb idők",
   "solved.record": "Új rekord",
