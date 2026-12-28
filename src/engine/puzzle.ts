@@ -2,6 +2,7 @@
 // A puzzle as data. Squares are numbered row by row from 0.
 
 import type { Level, Twist } from "./rules";
+import type { ShapeName } from "./shapes";
 
 /** The directions a lantern can shine in: 0 is up, then clockwise in eighths. */
 export type Direction = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -35,4 +36,6 @@ export interface Puzzle extends Board {
   level: Level;
   /** The dragons' squares, one per row, top to bottom. */
   solution: readonly number[];
+  /** The chambers with a premade shape. */
+  shapes: readonly { name: ShapeName; chamber: number }[];
 }

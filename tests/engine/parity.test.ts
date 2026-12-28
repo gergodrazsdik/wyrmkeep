@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The port solves the prototype's puzzles as the prototype does: the same steps, in the same order,
-// for the same reasons. The prototype is what was played and approved.
+// The port makes the prototype's puzzles from the same seeds, after as many tries, and solves them as
+// the prototype does: the same steps, in the same order, for the same reasons. The prototype is what was played and approved.
 import { describe, expect, it } from "vitest";
 import {
+  GENERATOR_VERSION,
   clashing,
+  generate,
   LEVELS,
   solutions,
   solve,
@@ -18,8 +20,9 @@ import { fromPrototype, oldPuzzle, plainNew, plainOld, prototype } from "./proto
 const seen = new Set<string>();
 
 function compare(level: Level, seed: number, twists?: readonly Twist[]): void {
-  const old = oldPuzzle(level, seed, twists);
+  const [old, attempts] = oldPuzzle(level, seed, twists);
   const puzzle = fromPrototype(old);
+  expect(generate(level, seed, twists)).toEqual({ ...puzzle, seed, version: GENERATOR_VERSION, attempts });
   // Without a ceiling, and with one too low to finish: the solver must also stop in the same place.
   for (const ceiling of [6, 2, 3] as const satisfies readonly Tier[]) {
     const before = prototype.solve(old, ceiling, true);
