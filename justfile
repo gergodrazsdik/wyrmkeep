@@ -156,6 +156,7 @@ format:
 [group('dev')]
 silhouettes:
     uv run --script art/silhouettes.py
+    pnpm exec prettier --write src/assets/silhouettes.ts
 
 # Rebuild docs/prototype/index.html from its sources
 [group('dev')]
