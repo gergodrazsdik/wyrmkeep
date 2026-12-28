@@ -16,7 +16,7 @@ Where the truth lives:
 - [docs/prototype/](docs/prototype/README.md): the playable prototype, the reference for rules, effects and look.
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 
-**Milestone 1 (the pipeline) is in progress.** The brief and this file describe the finished game; the tracker says what exists.
+**Milestone 1 (the pipeline) waits for its first deploy, and milestone 2 (the engine) is in progress.** The brief and this file describe the finished game; the tracker says what exists.
 
 ## Layout
 
@@ -64,6 +64,7 @@ The `gergodrazsdik.com` zone belongs to another repository, dg-dns. Nothing here
 
 - **The engine is pure.** `src/engine/` imports nothing from outside itself: no Svelte, no DOM, no `Math.random`, no clock. Randomness comes from the seeded generator passed in, so the same level and seed always give the same puzzle. Share links depend on it. ESLint enforces it.
 - **The engine runs in a Web Worker**, in short slices, with coarse calls: once per puzzle or hint, never per square.
+- **The port matches the prototype.** `tests/engine/parity.test.ts` compares the engine's steps with the prototype's. Change how the engine reasons only on purpose, after the port is complete.
 - **The generator has a version.** A change that makes a level and seed produce a different puzzle raises it, on purpose, together with the recorded seed list.
 - **Every puzzle is fair:** exactly one solution, found by logic alone, with no clue that isn't needed.
 - **Effects and sound are told what happened** and decide themselves what to draw or play. The board works, and is tested, without them.
