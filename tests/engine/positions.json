@@ -1,0 +1,291 @@
+[
+  {
+    "technique": "rune",
+    "from": "novice, seed 305",
+    "twists": ["runes"],
+    "chambers": ["FAAACCG", "FAAAEGG", "FFFFEGG", "FFFFEGG", "DFFEEEG", "FFFFEGG", "BBFFGGG"],
+    "state": ["xx.....", "xx.....", "xxx....", "xx.....", "Dxxxxxx", "xxx....", "xDxxxxx"],
+    "runes": [
+      {
+        "cell": 8,
+        "count": 1
+      },
+      {
+        "cell": 37,
+        "count": 1
+      },
+      {
+        "cell": 16,
+        "count": 2
+      }
+    ],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [38]
+  },
+  {
+    "technique": "lantern",
+    "from": "novice, seed 326",
+    "twists": ["lanterns"],
+    "chambers": ["GGFBBAC", "GFFGBAC", "GGGGBAC", "GGADDAA", "GGAAAAA", "GAAAAEA", "GGAAAAA"],
+    "state": ["......x", ".......", ".......", ".......", ".......", "x......", "......."],
+    "runes": [],
+    "lanterns": [
+      {
+        "cell": 6,
+        "direction": 5
+      },
+      {
+        "cell": 35,
+        "direction": 0
+      }
+    ],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [42]
+  },
+  {
+    "technique": "twin",
+    "from": "novice, seed 352",
+    "twists": ["portals"],
+    "chambers": ["FFAFFFF", "FFFFFFF", "FFGFCFG", "DFGGCGG", "DBGGGGG", "EBBBGBB", "EEBBBBB"],
+    "state": ["xxDxxxx", "xxxxxxD", "xxxxDxx", ".xxxxxx", ".xx.x.x", "xxx.x.x", "xDxxxxx"],
+    "runes": [],
+    "lanterns": [],
+    "portals": [
+      [18, 33],
+      [43, 13]
+    ],
+    "fog": [],
+    "place": [33],
+    "out": []
+  },
+  {
+    "technique": "sealed",
+    "from": "apprentice, seed 349",
+    "twists": ["portals", "loop"],
+    "chambers": ["CCFFHHHH", "CFFFHHGH", "CFFFHHHH", "CEEFFFHB", "CECFFBHB", "CCCFBBBB", "CCCFDDDB", "ACCFDDDB"],
+    "state": ["xxx..xxx", "xxxxxxDx", "xxx..xxx", "x..xxxxx", "xxx.xxx.", "x..xxxxx", "xxxxxDxx", "Dxxxxxxx"],
+    "runes": [],
+    "lanterns": [],
+    "portals": [[3, 47]],
+    "fog": [],
+    "place": [],
+    "out": [3]
+  },
+  {
+    "technique": "last",
+    "from": "novice, seed 337",
+    "twists": [],
+    "chambers": ["AAAFFFB", "AAEEFFF", "AAAAFFF", "AAAAAAA", "ACCADAA", "ACCDDDA", "ACCGDDD"],
+    "state": ["xxxxxxD", "xxDxxxx", "xxxx..x", "Dxxxxxx", "xxxx.xx", "x.xxx.x", "xxxDxxx"],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [36],
+    "out": []
+  },
+  {
+    "technique": "cross",
+    "from": "novice, seed 307",
+    "twists": [],
+    "chambers": ["GGBEEEE", "GGBBEEE", "GBBBEEE", "GBBBECC", "DBBBFCC", "DBBCCCC", "DBBACCC"],
+    "state": ["x..xx.x", "x..xx.x", "x..xxxx", "xxxxxxD", "xxxxDxx", "Dxxxxxx", "xxxDxxx"],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [16],
+    "out": []
+  },
+  {
+    "technique": "hall",
+    "from": "apprentice, seed 318",
+    "twists": [],
+    "chambers": ["DDBDGGCC", "DDDDGGCC", "DDDAGCCC", "DDDAGEEC", "DFFFEEEE", "DDDDEEEE", "DDDDDEEH", "DDDDDEEE"],
+    "state": ["xxDxxxxx", "xxxx...x", "xxx....x", "xxx..xxx", "xDxxxxxx", "xxxx..xx", "xxxxxxxD", "Dxxxxxxx"],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [21]
+  },
+  {
+    "technique": "line",
+    "from": "novice, seed 309",
+    "twists": [],
+    "chambers": ["BBBBCFF", "BBBBFFF", "EEGBFFD", "EEGFFFF", "EEGFFFF", "EGGGFFF", "EAGFFFF"],
+    "state": ["xxxxDxx", ".x.xxxx", "xxxxxxD", ".x..xxx", ".x..x.x", "xxx.x.x", "xDxxxxx"],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [7]
+  },
+  {
+    "technique": "shadow",
+    "from": "apprentice, seed 318",
+    "twists": [],
+    "chambers": ["DDBDGGCC", "DDDDGGCC", "DDDAGCCC", "DDDAGEEC", "DFFFEEEE", "DDDDEEEE", "DDDDDEEH", "DDDDDEEE"],
+    "state": ["xxDxxxxx", "xxxx.x.x", "xxx..x.x", "xxx..xxx", "xDxxxxxx", "xxxxxDxx", "xxxxxxxD", "Dxxxxxxx"],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [19]
+  },
+  {
+    "technique": "pair",
+    "from": "adept, seed 343",
+    "twists": ["haunted"],
+    "chambers": ["BBBFFFFF", "DDIFIFIG", "GDIIIIIG", "GDGGEGGG", "GGGCCGGG", "GGGGGGGG", "GGGGHHHH", "GGGGHAAH"],
+    "state": [".x.xxxxx", "xxx.x.xx", "xxx.x..x", "xDxxxxxx", "xxx..xxx", ".x.xxxx.", "xxxx.xx.", "xxxxx..x"],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [47]
+  },
+  {
+    "technique": "triple",
+    "from": "adept, seed 338",
+    "twists": ["leap"],
+    "chambers": ["EEEEEFFF", "EFFFFFFC", "FFAAFCCC", "FDAAFHCC", "FDDAFHHH", "DDBBFFHF", "DBBGGFFF", "BBBBBBBB"],
+    "state": ["......x.", ".xxx.xx.", ".xxxx.x.", "xx..xxxx", "xxxxx...", "..xxxxxx", "xxx..xxx", "xxxxxx.."],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [5, 7]
+  },
+  {
+    "technique": "quad",
+    "from": "archmage, seed 344",
+    "twists": ["fire", "haunted"],
+    "chambers": [
+      "DDJDDABBI",
+      "DJJDAAABI",
+      "DDDDAAABI",
+      "DDGGGABBI",
+      "DDDBBBBBB",
+      "BBBBBBBBB",
+      "EBBBBBBFH",
+      "EEEBCCCFH",
+      "EEEBCCCFH"
+    ],
+    "state": [
+      "xx.xx.xx.",
+      "x..x...x.",
+      "xxxx...x.",
+      "xx...xxxx",
+      "..xxxxxxx",
+      "xx...x.xx",
+      ".xxxxxx..",
+      "...x..x.x",
+      "...x....."
+    ],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [29, 47]
+  },
+  {
+    "technique": "runeSet",
+    "from": "adept, seed 324",
+    "twists": ["runes"],
+    "chambers": ["DDAAABCC", "DAAAABCC", "DDBBBBCC", "DFFBBCCC", "DDDCCCCC", "DDEHHCCC", "EEEEHHCG", "HHHHHHCG"],
+    "state": [".xx.x..x", ".xx.x..x", ".xxx...x", "x..xxxxx", ".xxxxx.x", "xx.x.xxx", "x..x..x.", "xxxx..x."],
+    "runes": [
+      {
+        "cell": 4,
+        "count": 1
+      },
+      {
+        "cell": 41,
+        "count": 2
+      }
+    ],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [32],
+    "out": []
+  },
+  {
+    "technique": "chain1",
+    "from": "sorcerer, seed 307",
+    "twists": ["fire"],
+    "chambers": [
+      "EBBBBBGGG",
+      "EBBBBBBBG",
+      "BBBBBBCCC",
+      "BBABBCCCC",
+      "AAAFFCCII",
+      "HHAFFFFFI",
+      "AAAFFDFII",
+      "AAAAADIII",
+      "AAAAAAAII"
+    ],
+    "state": [
+      "xxxxxxx..",
+      "Dxxxxxxxx",
+      "xxx.xx.xx",
+      "xxxx.x.xx",
+      "xxxx.xx.x",
+      "xDxxxxxxx",
+      "xxx.xxxx.",
+      "xxxxxDxxx",
+      "xxDxxxxxx"
+    ],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [8]
+  },
+  {
+    "technique": "chain2",
+    "from": "archmage, seed 327",
+    "twists": ["haunted", "loop"],
+    "chambers": [
+      "HHDHHFFFF",
+      "HDDHFFEGF",
+      "HDHHHEEFF",
+      "HDHHHEFFF",
+      "HHHHFFFFF",
+      "HHHHFFFFB",
+      "IIIHHFCFF",
+      "AIHHHJJFF",
+      "AAHHJJFFF"
+    ],
+    "state": [
+      "xx..xxxxx",
+      "xxxxxxxDx",
+      "xxxxxDxxx",
+      "x.x.xxxxx",
+      "xxxx.x.xx",
+      "xxxxxxxxD",
+      "x..xxxxxx",
+      ".xxxxx.xx",
+      ".xxx.xxxx"
+    ],
+    "runes": [],
+    "lanterns": [],
+    "portals": [],
+    "fog": [],
+    "place": [],
+    "out": [30]
+  }
+]
