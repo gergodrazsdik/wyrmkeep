@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0014, F-0001, Q-0002, MT-0002.
+Next free IDs: T-0014, F-0002, Q-0002, MT-0002.
 
 ## Now
 
@@ -18,9 +18,9 @@ Next free IDs: T-0014, F-0001, Q-0002, MT-0002.
 Things only the maintainer does, in this order. Agents prepare them and say when one is due.
 
 - [x] Merge the pull requests of T-0001, T-0002 and T-0003. Done 2026-12-28
-- [ ] Apply the repository settings and the ruleset: `just github-settings`, then `just github-settings-check`
-- [ ] Run the bootstrap ([infra/bootstrap/README.md](../infra/bootstrap/README.md#running-it)): `just bootstrap-first-run`, `just bootstrap-apply`, `just bootstrap-migrate`
-- [ ] Run `infra-apply` by hand and approve it in `infra-prod`. Then run `app` by hand on `main`, which deploys the placeholder page
+- [x] Apply the repository settings and the ruleset: `just github-settings`, then `just github-settings-check`. Done 2026-12-28
+- [x] Run the bootstrap ([infra/bootstrap/README.md](../infra/bootstrap/README.md#running-it)): `just bootstrap-first-run`, `just bootstrap-apply`, `just bootstrap-migrate`. Done 2026-12-28
+- [x] Run `infra-apply` by hand and approve it in `infra-prod`. Then run `app` by hand on `main`, which deploys the placeholder page. Done 2026-12-28
 - [ ] Custom domain: ask the `@dns` session for the `wyrmkeep` record. Once it is live, set the repository variable `CUSTOM_DOMAIN` to `true` and run `infra-apply` again ([infra/app/README.md](../infra/app/README.md#the-custom-domain))
 
 ## Tasks
@@ -33,6 +33,7 @@ Done when a pull request gets a preview address and `main` deploys a placeholder
 - [x] T-0002 App scaffold: Svelte, TypeScript, tests, a placeholder page, the `app` workflow with the production deploy. Done 2026-12-28, [#2](https://github.com/gergodrazsdik/wyrmkeep/pull/2)
 - [x] T-0003 Infrastructure: the two OpenTofu roots, their workflows, pull request previews. Done 2026-12-28, [#3](https://github.com/gergodrazsdik/wyrmkeep/pull/3)
 - [ ] T-0004 Check the first deploy and the first preview, and the site's headers on Azure
+- [x] F-0001 `infra-plan` could skip a needed plan: a failing `git diff` read as "nothing changed", and a file moved out of `infra/app/` went unnoticed. Fixed 2026-12-28, [#7](https://github.com/gergodrazsdik/wyrmkeep/pull/7)
 
 ### Milestone 2: engine
 
