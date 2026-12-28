@@ -7,7 +7,7 @@ import { START, type Position } from "../../src/game/position";
 const puzzle = generate("novice", 1);
 const layout = layoutOf(puzzle);
 const changes = (before: Position, after: Position) => changesBetween(puzzle, layout, before, after);
-const nothing = { landed: [], left: [], marked: [], duels: [], solved: false };
+const nothing = { landed: [], left: [], marked: [], cleared: [], duels: [], solved: false };
 
 describe("what a move did", () => {
   test("nothing", () => {
@@ -19,6 +19,7 @@ describe("what a move did", () => {
     const placed = { dragons: [10], marks: [] };
     expect(changes(START, marked)).toEqual({ ...nothing, marked: [10] });
     expect(changes(marked, placed)).toEqual({ ...nothing, landed: [10] });
+    expect(changes(marked, START)).toEqual({ ...nothing, cleared: [10] });
     expect(changes(placed, START)).toEqual({ ...nothing, left: [10] });
   });
 

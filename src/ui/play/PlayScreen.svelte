@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The game: the keep with its board, and beside it the parchment with the tools, the rules and a new puzzle. -->
 <script lang="ts">
+  import { untrack } from "svelte";
+  import { Player, type Volumes } from "../../audio/player";
+  import { soundsOf } from "../../audio/sounds";
   import type { BoardEffects } from "../../effects/board";
   import type { KeepEffects } from "../../effects/keep";
   import { MAX_SEED, type Level } from "../../engine";
@@ -50,6 +53,7 @@
         if (isMine()) casting = current = { attempt, failed: false };
       });
       if (!isMine()) return;
+      if (play) player.play("new");
       play = new Play(puzzle);
       clock = new Clock();
       casting = undefined;
@@ -81,8 +85,23 @@
     );
   });
 
-  // The clock runs while there is something to solve and the page is in view.
   let hidden = $state(document.hidden);
+  let volumes = $state.raw<Volumes>({ effects: 0.8, ambience: 0.6 });
+  const player = new Player(untrack(() => volumes));
+  $effect(() => {
+    player.volumes = volumes;
+  });
+  $effect(() => {
+    player.hidden = hidden;
+  });
+  $effect(() => {
+    if (play?.hint) player.play("hint");
+  });
+  $effect(() => {
+    if (play?.checked) player.play(play.checked.wrong.length > 0 ? "wrong" : "right");
+  });
+
+  // The clock runs while there is something to solve and the page is in view.
   $effect(() => {
     if (ready && !play?.solved && !hidden) clock.start();
     else clock.stop();
@@ -105,7 +124,15 @@
   }
 </script>
 
-<svelte:window onkeydown={key} />
+<svelte:window
+  onkeydown={(event: KeyboardEvent) => {
+    player.wake();
+    key(event);
+  }}
+  onpointerup={() => {
+    player.wake();
+  }}
+/>
 <svelte:document
   onvisibilitychange={() => {
     hidden = document.hidden;
@@ -125,6 +152,7 @@
               effects={effects ? living : undefined}
               onmove={(changes: Changes) => {
                 move = changes;
+                for (const sound of soundsOf(changes)) player.play(sound);
               }}
             />{/key}
         {:else}
@@ -171,7 +199,7 @@
       </div>
       <Coach {play} {casting} {time} {m} {language} next={() => void cast(play?.puzzle.level ?? level)} />
     </section>
-    {#if play}<Rules {play} {m} bind:dots bind:effects />{/if}
+    {#if play}<Rules {play} {m} bind:dots bind:effects bind:volumes />{/if}
     <NewPuzzle
       {m}
       bind:level

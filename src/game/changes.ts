@@ -10,6 +10,8 @@ export interface Changes {
   left: readonly number[];
   /** Squares newly ruled out. */
   marked: readonly number[];
+  /** Squares whose mark was wiped away, with nothing in its place. */
+  cleared: readonly number[];
   /** Pairs that guard each other, one of them new. */
   duels: readonly (readonly [number, number])[];
   /** This move solved the puzzle. */
@@ -24,6 +26,7 @@ export function changesBetween(puzzle: Puzzle, layout: Layout, before: Position,
     landed,
     left: added(after.dragons, before.dragons),
     marked: added(before.marks, after.marks),
+    cleared: added(after.marks, before.marks).filter((cell) => !after.dragons.includes(cell)),
     duels: landed.flatMap((cell, i) =>
       after.dragons
         // Of two new ones, the pair counts once.

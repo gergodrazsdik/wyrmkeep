@@ -16,7 +16,7 @@ Where the truth lives:
 - [docs/prototype/](docs/prototype/README.md): the playable prototype, the reference for rules, effects and look.
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 
-**The pipeline (milestone 1) and the engine (milestone 2) are done, and the play screen (milestone 3) is in progress.** The site shows the board, playable and with its effects, but without sounds. The brief and this file describe the finished game; the tracker says what exists.
+**The pipeline (milestone 1) and the engine (milestone 2) are done, and the play screen (milestone 3) is in progress.** The site shows the board, playable, with its effects and sounds. The brief and this file describe the finished game; the tracker says what exists.
 
 ## Layout
 
@@ -108,6 +108,7 @@ Use `just`; `just --list` describes every recipe.
 | `just silhouettes` | Draws the silhouettes again (`src/assets/silhouettes.ts`), after a change to `art/silhouettes.py`; needs [uv](https://docs.astral.sh/uv/) |
 | `just carving` | Carves the frame, the tombstone and the wraith again (`src/assets/carving/`), after a change in `art/carving/` |
 | `just marks` | Carves the cross and the dot, and makes the parchment again (`src/assets/marks/`), after a change to `art/marks.py` |
+| `just sounds` | Makes the sounds again (`src/assets/sounds/`), after a change to `art/sounds.py`; needs ffmpeg |
 | `just prototype` | Rebuilds the prototype's page from its sources |
 | `just claude` | Starts Claude Code as the session `wyrmkeep` |
 
