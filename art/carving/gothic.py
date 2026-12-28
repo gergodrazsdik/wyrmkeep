@@ -41,8 +41,8 @@ def tomb():
     rng = np.random.default_rng(3)
     outer = s.mask(arch(50, 34, 37, 46, 88))
     inn = s.mask(arch(50, 22, 31, 48, 88))
-    d = nd.distance_transform_edt(~inn) / K
-    od = nd.distance_transform_edt(outer) / K
+    d = ndimage.distance_transform_edt(~inn) / K
+    od = ndimage.distance_transform_edt(outer) / K
     s.put(A, (1.2 + 0.6 * np.cos((X - 50) * 0.07)).astype(np.float32), inn)
     roll = lambda c, r, h: h * np.sqrt(np.clip(1 - ((d - c) / r) ** 2, 0, 1))
     prof = np.where(
@@ -167,13 +167,13 @@ def tomb():
     s.plate([(7, 92), (93, 92), (94, 98.5), (6, 98.5)], 16, 1, 1.8)
     Z = s.Z
     on = Z > -500
-    ed = nd.distance_transform_edt(on) / K
+    ed = ndimage.distance_transform_edt(on) / K
     F = np.where(on, Z, 0)
     chip = np.clip((noise2(s, 6, 6, 5, 3) - 0.56) * 8, 0, 1)
-    flat = nd.gaussian_filter((inn & (Z < 2.5)).astype(np.float32), 2)
+    flat = ndimage.gaussian_filter((inn & (Z < 2.5)).astype(np.float32), 2)
     F = (
         F
-        - (F - nd.gaussian_filter(F, 0.8 * K)) * chip * 0.8
+        - (F - ndimage.gaussian_filter(F, 0.8 * K)) * chip * 0.8
         + ((noise2(s, 3, 3, 8) - 0.5) * 1.0 + (noise2(s, 0.9, 0.9, 9, 2) - 0.5) * 0.45) * (1 - 0.72 * flat)
     )
     c = np.abs(noise2(s, 26, 20, 12) - 0.5)
@@ -182,17 +182,19 @@ def tomb():
     F -= crack * 1.4
     on &= ~((ed < 1.0) & (noise2(s, 3.5, 3.5, 17, 2) > 0.60))
     F = np.where(on, F, 0)
-    F = nd.gaussian_filter(F, 0.8)
+    F = ndimage.gaussian_filter(F, 0.8)
     nx, ny, nz, dif = light(F, K)
-    sh = nd.gaussian_filter(_shadow(np.where(on, F, -1e3).astype(np.float32), K, -0.46, -0.62, 0.6, 30), 1.3)
+    sh = ndimage.gaussian_filter(
+        _shadow(np.where(on, F, -1e3).astype(np.float32), K, -0.46, -0.62, 0.6, 30), 1.3
+    )
     ao = np.ones_like(F)
     for r, a in ((0.7, 0.42), (2, 0.2), (6, 0.085)):
-        ao *= np.exp(-np.clip(nd.gaussian_filter(F, r * K) - F, 0, None) * a)
+        ao *= np.exp(-np.clip(ndimage.gaussian_filter(F, r * K) - F, 0, None) * a)
     lum = (np.clip(dif, 0, 1) * (0.24 + 0.76 * sh) * 1.05 + 0.24 * np.clip(nz, 0, 1) + 0.05) * ao
     al = 0.78 + 0.45 * noise2(s, 3, 3, 20, 3) + 0.3 * (noise2(s, 14, 14, 21) - 0.5)
     base = np.stack([0.40 * al, 0.44 * al, 0.485 * al], -1)
     pan = (inn & (Z < 2.5)).astype(np.float32)
-    pan = nd.gaussian_filter(pan, 2)[..., None]
+    pan = ndimage.gaussian_filter(pan, 2)[..., None]
     base = base * (
         1
         + (0.30 - 0.75 * np.clip((Y - 62) / 30, 0, 1) - 0.35 * np.clip((46 - Y) / 20, 0, 1))[..., None] * pan
@@ -327,21 +329,21 @@ def wraith():
     l = np.hypot(VX, VY) + 1e-6
     VX /= l
     VY /= l
-    VX = nd.gaussian_filter(VX, 5)
-    VY = nd.gaussian_filter(VY, 5)
+    VX = ndimage.gaussian_filter(VX, 5)
+    VY = ndimage.gaussian_filter(VY, 5)
     l = np.hypot(VX, VY) + 1e-6
     VX = (VX / l).astype(np.float32)
     VY = (VY / l).astype(np.float32)
-    wn = nd.gaussian_filter(rng.normal(size=X.shape), 1.5).astype(np.float32)
+    wn = ndimage.gaussian_filter(rng.normal(size=X.shape), 1.5).astype(np.float32)
     st1 = lic(wn / wn.std(), VX, VY, 46, 1.0)
     st1 /= st1.std()
-    wn = nd.gaussian_filter(rng.normal(size=X.shape), 4.5).astype(np.float32)
+    wn = ndimage.gaussian_filter(rng.normal(size=X.shape), 4.5).astype(np.float32)
     st2 = lic(wn / wn.std(), VX, VY, 70, 1.0)
     st2 /= st2.std()
-    S = nd.gaussian_filter(H, K * 0.7)
+    S = ndimage.gaussian_filter(H, K * 0.7)
     cut = 1.2 + low * 0.7
     A = 1 / (1 + np.exp(-(S + st2 * (0.7 + 1.7 * low) + st1 * (0.25 + 0.5 * low) - cut) * (1.5 - 0.75 * low)))
-    A *= np.clip(nd.gaussian_filter(H, K * 1.4) * 1.1 - 0.15, 0, 1)
+    A *= np.clip(ndimage.gaussian_filter(H, K * 1.4) * 1.1 - 0.15, 0, 1)
     tear = np.clip((noise2(s, 8, 15, 44) - 0.57) * 6, 0, 1) * np.clip((Y - 60) / 28, 0, 1)
     A *= 1 - 0.75 * tear
     A *= np.clip((99 - Y) / 16, 0, 1) * (1 - 0.35 * low)
@@ -354,7 +356,7 @@ def wraith():
         * 0.45
     )
     F = S * 1.0 + st2 * 0.62 + st1 * 0.2
-    F = nd.gaussian_filter(F, 1.3)
+    F = ndimage.gaussian_filter(F, 1.3)
     nx, ny, nz, dif = light(F, K, (-0.6, -0.62, 0.42))
     edge = np.clip(1 - S / 7, 0, 1)
     tone = (
@@ -437,9 +439,9 @@ def wraith():
         )
         h.ball(x, hy - 4.7, z + 0.8, 0.75)
     on = h.Z > -500
-    Fh = nd.gaussian_filter(np.where(on, h.Z, -3) + (noise2(h, 1.6, 1.6, 5, 3) - 0.5) * 0.9, 0.9)
+    Fh = ndimage.gaussian_filter(np.where(on, h.Z, -3) + (noise2(h, 1.6, 1.6, 5, 3) - 0.5) * 0.9, 0.9)
     nx, ny, nz, dif = light(Fh, K, (-0.55, -0.6, 0.5))
-    ao = np.exp(-np.clip(nd.gaussian_filter(Fh, 1.4 * K) - Fh, 0, None) * 0.34)
+    ao = np.exp(-np.clip(ndimage.gaussian_filter(Fh, 1.4 * K) - Fh, 0, None) * 0.34)
     spec = np.clip(nx * -0.35 + ny * -0.38 + nz * 0.85, 0, 1) ** 22
     lm = (
         (np.clip(dif, 0, 1) ** 1.3 * 0.62 + 0.07) * ao
@@ -447,10 +449,12 @@ def wraith():
         + np.clip(nx * 0.8 - ny * 0.1, 0, 1) ** 3 * 0.3
     )
     ch = np.stack([0.03 + lm * 1.02, 0.03 + lm * 1.02, 0.055 + lm * 1.10], -1)
-    ah = nd.gaussian_filter(on.astype(np.float32), 1.0)[..., None]
+    ah = ndimage.gaussian_filter(on.astype(np.float32), 1.0)[..., None]
     ah = ah * np.clip((hy + 15.5 - Y) / 5, 0, 1)[..., None]
     Z_ = 1.26
-    big = lambda q: nd.affine_transform(q, (1 / Z_, 1 / Z_), ((2 - 2 / Z_) * K, (47 - 47 / Z_) * K), order=1)
+    big = lambda q: ndimage.affine_transform(
+        q, (1 / Z_, 1 / Z_), ((2 - 2 / Z_) * K, (47 - 47 / Z_) * K), order=1
+    )
     ah = big(ah[..., 0])[..., None]
     ch = np.dstack([big(ch[..., i]) for i in range(3)])
     dk = np.exp(-(((X - 49) / 17) ** 2 + ((Y - 38) / 9) ** 2) * 1.2)[..., None] * 0.6
@@ -462,7 +466,7 @@ def wraith():
         col += np.exp(-g / 4.5)[..., None] * np.array([0.75, 0.38, 0.05])
         e = np.exp(-(g**1.4))[..., None]
         col = col * (1 - e) + np.array([1, 0.90, 0.42]) * e
-    halo = np.clip(nd.gaussian_filter(al, K * 1.5) * 0.5, 0, 1)
+    halo = np.clip(ndimage.gaussian_filter(al, K * 1.5) * 0.5, 0, 1)
     al2 = np.maximum(al, halo * 0.8)
     img = np.dstack(
         [

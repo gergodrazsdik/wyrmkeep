@@ -3,7 +3,7 @@
 
 import numpy as np, math
 from numba import njit
-from scipy import ndimage as nd
+from scipy import ndimage
 from PIL import Image, ImageDraw
 from pathlib import Path
 from emblems import emblem as emblem_picture
@@ -203,7 +203,7 @@ class Relief:
         ys = [p[1] for p in poly]
         b, X, Y = s.win(min(xs) - 1, min(ys) - 1, max(xs) + 1, max(ys) + 1)
         m = s.mask(poly)[b]
-        d = nd.distance_transform_edt(m) / s.k
+        d = ndimage.distance_transform_edt(m) / s.k
         t = np.clip(d / bevel, 0, 1)
         h = z + rise * np.sqrt(1 - (1 - t) ** 2)
         if rim:
@@ -222,7 +222,7 @@ class Relief:
             xx += ox
             ok = (yy >= 0) & (xx >= 0) & (yy < E.shape[0]) & (xx < E.shape[1])
             E[yy[ok], xx[ok]] = 1
-            de = nd.distance_transform_edt(E) / s.k
+            de = ndimage.distance_transform_edt(E) / s.k
             h = h + a * np.sqrt(np.clip(de / 1.3, 0, 1))
         s.put(b, h, m)
 
@@ -543,10 +543,10 @@ def shade(s, out, seed=1, horizontal=None, moss=1.0, edge=0, tone=1.0, wear=1.0,
         lambda v, q: np.where(horizontal(X, Y), q, v) if horizontal is not None else v
     )(fbm(h, w, a * k, b * k, sd, o), fbm(h, w, b * k, a * k, sd + 1, o) if horizontal is not None else None)
     # weather: chipped edges, raised grain, splits along the grain, worm holes
-    soft = nd.gaussian_filter(floor, 1.3 * k)
+    soft = ndimage.gaussian_filter(floor, 1.3 * k)
     crest = np.clip((floor - soft) * 1.1, 0, 1) * on
     chip = np.clip((fbm(h, w, 7 * k, 5 * k, seed + 21, 3) - 0.55) * 9, 0, 1) * crest * WM
-    F = floor - (floor - nd.gaussian_filter(floor, 0.7 * k)) * chip * 0.9 - chip * 0.5
+    F = floor - (floor - ndimage.gaussian_filter(floor, 0.7 * k)) * chip * 0.9 - chip * 0.5
     g2 = flat(34, 1.5, seed + 31)
     ridge = 1 - np.abs(g2 - 0.5) * 2
     F = F + (chisel - 0.5) * 0.9 + (fine - 0.5) * (0.35 + 0.3 * WM) + (ridge - 0.8) * 1.0 * WM
@@ -559,19 +559,21 @@ def shade(s, out, seed=1, horizontal=None, moss=1.0, edge=0, tone=1.0, wear=1.0,
     m = int(h * w / k / k / 900 * wear)
     hy, hx = rr.integers(3, h - 3, m), rr.integers(3, w - 3, m)
     holes[hy, hx] = 1
-    hole = np.clip(nd.gaussian_filter(holes, 0.34 * k) * (2 * np.pi * (0.34 * k) ** 2) * 1.6, 0, 1)
+    hole = np.clip(ndimage.gaussian_filter(holes, 0.34 * k) * (2 * np.pi * (0.34 * k) ** 2) * 1.6, 0, 1)
     F = F - hole * 1.6
-    F = nd.gaussian_filter(F, 0.75)
+    F = ndimage.gaussian_filter(F, 0.75)
     gy, gx = np.gradient(F, 1 / k)
     nz = 1 / np.sqrt(1 + gx * gx + gy * gy)
     nx, ny = -gx * nz, -gy * nz
     L = np.array([-0.46, -0.62, 0.64])
     L /= np.linalg.norm(L)
     dif = nx * L[0] + ny * L[1] + nz * L[2]
-    sh = nd.gaussian_filter(_shadow(np.where(on, F, -1e3).astype(np.float32), k, L[0], L[1], L[2], 34), 1.6)
+    sh = ndimage.gaussian_filter(
+        _shadow(np.where(on, F, -1e3).astype(np.float32), k, L[0], L[1], L[2], 34), 1.6
+    )
     ao = np.ones((h, w), np.float32)
     for r, a in ((1.1, 0.34), (3, 0.13), (8, 0.06), (18, 0.024)):
-        ao *= np.exp(-np.clip(nd.gaussian_filter(F, r * k, truncate=2.5) - F, 0, None) * a)
+        ao *= np.exp(-np.clip(ndimage.gaussian_filter(F, r * k, truncate=2.5) - F, 0, None) * a)
     fill = np.clip(nx * 0.5 + ny * 0.25 + nz * 0.55, 0, 1)
     hv = nx * L[0] * 0.5 + ny * L[1] * 0.5 + nz * np.sqrt((1 + L[2]) / 2)
     spec = np.clip(nx * -0.25 + ny * -0.34 + nz * 0.905, 0, 1) ** 38

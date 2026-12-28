@@ -48,7 +48,7 @@ s.put(
     body,
 )
 # mouldings that run round the sky and the board
-d = nd.distance_transform_edt(~s.mask(SKY)) / Kq
+d = ndimage.distance_transform_edt(~s.mask(SKY)) / Kq
 prof = lambda d, W: (
     6
     + 4 * np.sqrt(np.clip(1 - ((d - 3) / 3.2) ** 2, 0, 1)) * (d < 6.2)
@@ -705,7 +705,7 @@ def ivyleaf(v):
         + 0.12 * x * (v - 1) * 0.5
     )
     Q.Z[m] = z[m]
-    F = nd.gaussian_filter(np.where(m, Q.Z, 0), 1.5)
+    F = ndimage.gaussian_filter(np.where(m, Q.Z, 0), 1.5)
     gy, gx = np.gradient(F, 1 / Q.k)
     n = 1 / np.sqrt(1 + gx * gx + gy * gy)
     d = np.clip((-gx * -0.46 + gy * 0.62 + 0.64) * n, 0, 1.3)
@@ -726,7 +726,7 @@ sheet.save(PICTURES / "leaves.webp", quality=88, method=6)
 def calm(q):  # smoother wood where letters and numbers are cut
     X, Y = q.grid()
     m = ((X > 58) & (X < 542) & (Y > 247) & (Y < 268)) | ((X > 47) & (X < 60) & (Y > 268) & (Y < 750))
-    return nd.gaussian_filter(m.astype(np.float32), 1.2 * Kq)
+    return ndimage.gaussian_filter(m.astype(np.float32), 1.2 * Kq)
 
 
 img = shade(
