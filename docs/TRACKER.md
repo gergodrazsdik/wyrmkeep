@@ -60,7 +60,7 @@ Done when nothing the prototype does is missing and the board has its sounds.
 - [~] T-0012 `src/effects/`: the living board: fire, smoke, fog, portals, light, the wraith and moving dragons. [#16](https://github.com/gergodrazsdik/wyrmkeep/pull/16). Still to do: measure it on a real phone
 - [~] T-0015 `src/effects/`: above the board: the painted sky, castle and 3D dragon, the ivy and the moving carvings. [#17](https://github.com/gergodrazsdik/wyrmkeep/pull/17). Still to do: measure it on a real phone
 - [x] T-0013 `src/audio/`: ambient sound and sound effects, each with a volume. Done 2026-12-28, [#18](https://github.com/gergodrazsdik/wyrmkeep/pull/18). The maintainer's notes on the samples are T-0020
-- [~] T-0020 The second round of sounds, after the maintainer's notes: new effects, clashes and roars of several lengths, a hum that changes its harmony, the fire apart from the wind, and old tunes on a lute. [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23). Still to do: the maintainer's verdict (Q-0001)
+- [~] T-0020 The second round of sounds, after the maintainer's notes: new effects, clashes and roars of several lengths, a hum that changes its harmony, the fire apart from the wind, and old tunes on a lute. [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23), then new crackles and landing in [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26). Still to do: the maintainer's verdict on those two (Q-0001)
 
 ### Milestone 4: game shell
 
