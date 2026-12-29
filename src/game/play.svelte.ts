@@ -56,7 +56,7 @@ interface Stroke {
 }
 
 export class Play {
-  readonly puzzle: Puzzle & { seed: number };
+  readonly puzzle: Puzzle & { seed: number; version: number };
   readonly layout: Layout;
   readonly colours: readonly Colour[];
   /** The chamber that turns out to be haunted. Shown once the puzzle is solved. */
@@ -80,7 +80,7 @@ export class Play {
   #stroke: Stroke | undefined;
 
   /** A new game, or one that goes on from where it was left. */
-  constructor(puzzle: Puzzle & { seed: number }, resumed?: Resumed) {
+  constructor(puzzle: Puzzle & { seed: number; version: number }, resumed?: Resumed) {
     this.puzzle = puzzle;
     this.layout = layoutOf(puzzle);
     this.colours = chamberColours(puzzle.seed);

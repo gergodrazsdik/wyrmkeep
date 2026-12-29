@@ -37,7 +37,7 @@ test("a game waits on Home after a reload", async ({ page }) => {
 
 test("the address is the puzzle's link", async ({ page }) => {
   await play(page);
-  expect(new URL(page.url()).search).toMatch(/^\?p=1[0-9a-z]+$/);
+  expect(new URL(page.url()).search).toMatch(/^\?p=2[0-9a-z]+$/);
   const labels = () => squares(page).evaluateAll((all) => all.map((one) => one.ariaLabel?.replace(/, [^,]*$/, "")));
   const before = await labels();
   await page.evaluate(() => {
@@ -49,11 +49,25 @@ test("the address is the puzzle's link", async ({ page }) => {
 });
 
 test("a link from another version of the generator says so", async ({ page }) => {
-  await page.goto("/play?p=20");
+  await page.goto("/play?p=30");
   await expect(page.getByText("This link is from another version")).toBeVisible();
   expect(await violations(page)).toEqual([]);
   await page.getByRole("link", { name: "New puzzle of this level" }).click();
   await expect(squares(page)).toHaveCount(49);
+});
+
+test("a game begun before the generator changed goes on, also after a reload", async ({ page }) => {
+  const label = await play(page);
+  await page.goto("/");
+  await page.evaluate(() => {
+    const [key, game] = Object.entries(localStorage).find(([, value]) => String(value).includes('"chambers"')) ?? [];
+    if (key) localStorage.setItem(key, String(game).replace(/"version":\d+/, '"version":1'));
+  });
+  await page.goto("/play");
+  await expect(page.getByRole("gridcell", { name: label, exact: true })).toBeVisible();
+  expect(new URL(page.url()).search).toMatch(/^\?p=1[0-9a-z]+$/);
+  await page.reload();
+  await expect(page.getByRole("gridcell", { name: label, exact: true })).toBeVisible();
 });
 
 test("an address without a puzzle or a saved game asks for the level", async ({ page }) => {

@@ -54,7 +54,7 @@ export type Asked =
   | { readonly kind: "level"; readonly level: Level }
   | { readonly kind: "puzzle"; readonly level: Level; readonly seed: number }
   /** A puzzle from another version of the generator, which can't be made here. */
-  | { readonly kind: "other-version"; readonly level: Level; readonly version: number };
+  | { readonly kind: "other-version"; readonly level: Level; readonly seed: number; readonly version: number };
 
 export function readLink(params: URLSearchParams): Asked {
   const code = params.get("p");
@@ -69,5 +69,7 @@ export function readLink(params: URLSearchParams): Asked {
   const seed = Math.floor(n / LEVELS.length);
   const level = LEVELS[n % LEVELS.length];
   if (level === undefined || seed > MAX_SEED) return { kind: "none" };
-  return version === GENERATOR_VERSION ? { kind: "puzzle", level, seed } : { kind: "other-version", level, version };
+  return version === GENERATOR_VERSION
+    ? { kind: "puzzle", level, seed }
+    : { kind: "other-version", level, seed, version };
 }

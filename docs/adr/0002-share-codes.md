@@ -16,7 +16,7 @@ The address is `/play?p=<code>`, as in Sixes, for example `/play?p=17bdb`.
 - **The first character is the generator's version**, 1 to 31.
 - **The rest is one number:** seed × 5 + the level's place (Novice 0, Apprentice 1, Adept 2, Sorcerer 3, Archmage 4). A code has 2 to 8 characters.
 - The twists aren't in it: they follow from the level and the seed.
-- **A code from another version** can't be made here, and the page says so.
+- **A code from another version** can't be made here, and the page says so, unless it is the saved game's: that one goes on.
 - **A code that isn't one** asks for nothing, as an address without a code does.
 - `/play?level=adept` asks for any new puzzle of that level.
 

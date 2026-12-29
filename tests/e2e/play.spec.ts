@@ -219,7 +219,7 @@ test("the arrow keys find the board by themselves", async ({ page }) => {
 
 test("a new game's twists show their emblems, which leave at the first move", async ({ page }) => {
   await page.clock.install();
-  await page.goto("/play?p=1v");
+  await page.goto("/play?p=2v");
   await expect(page.getByText("0 of 8 dragons placed · Dragonfire")).toBeVisible();
   const over = page.locator(".stage canvas.over");
   await expect(over).toBeAttached();

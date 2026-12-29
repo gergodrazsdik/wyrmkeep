@@ -8,6 +8,7 @@ import {
   generate,
   layoutOf,
   LEVEL_RULE,
+  LEVEL_TWISTS,
   LEVELS,
   mulberry32,
   nextStep,
@@ -122,6 +123,13 @@ function check(puzzle: Generated): void {
     throw new Error(`${puzzle.level} ${puzzle.seed} ${puzzle.twists.join("+")}`, { cause: error });
   }
 }
+
+it("the easier levels draw only their own twists, and all of them", { timeout: 60_000 }, () => {
+  for (const level of ["novice", "apprentice"] as const) {
+    const drawn = new Set(Array.from({ length: 30 }, (_, seed) => generate(level, seed).twists).flat());
+    expect([...drawn].sort()).toEqual([...LEVEL_TWISTS[level]].sort());
+  }
+});
 
 const COMBINATIONS: Twist[][] = TWISTS.flatMap((first, i) => [
   [first],

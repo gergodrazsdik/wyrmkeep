@@ -6,6 +6,7 @@ import {
   GENERATOR_VERSION,
   clashing,
   generate,
+  LEVEL_TWISTS,
   LEVELS,
   solutions,
   solve,
@@ -42,7 +43,10 @@ function compare(level: Level, seed: number, twists?: readonly Twist[]): void {
 describe("the port matches the prototype", () => {
   for (const level of LEVELS) {
     it(`on ${level} puzzles`, { timeout: 60_000 }, () => {
-      for (let seed = 1; seed <= 12; seed++) compare(level, seed);
+      for (let seed = 1; seed <= 12; seed++) {
+        // The easier levels draw from fewer twists than the prototype did, so they are told which.
+        compare(level, seed, LEVEL_TWISTS[level] === TWISTS ? undefined : generate(level, seed).twists);
+      }
     });
   }
 
