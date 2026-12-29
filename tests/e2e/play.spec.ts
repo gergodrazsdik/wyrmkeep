@@ -187,6 +187,49 @@ test("sound waits for the first press, then loads", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+/** Writes down each sound that begins: its length, and in how many seconds it is heard. */
+async function listen(page: Page): Promise<() => Promise<{ lasts: number; wait: number }[]>> {
+  await page.addInitScript(() => {
+    const begun: { lasts: number; wait: number }[] = [];
+    Object.assign(window, { begun });
+    const real = Reflect.get(AudioBufferSourceNode.prototype, "start") as () => void;
+    AudioBufferSourceNode.prototype.start = new Proxy(real, {
+      apply(start, node: AudioBufferSourceNode, args: [number?, number?, number?]) {
+        begun.push({ lasts: node.buffer?.duration ?? 0, wait: (args[0] ?? 0) - node.context.currentTime });
+        Reflect.apply(start, node, args);
+      },
+    });
+  });
+  return () => page.evaluate(() => (window as unknown as { begun: { lasts: number; wait: number }[] }).begun);
+}
+
+test("the lute begins soon after the first press", async ({ page }) => {
+  const begun = await listen(page);
+  await settle(page, { effectsVolume: 0, ambienceVolume: 0, fireVolume: 0 });
+  await open(page);
+  await page.locator(`[data-square="${await freeRun(page)}"]`).click();
+  await expect.poll(async () => (await begun()).length).toBeGreaterThan(0);
+  expect((await begun())[0]?.wait).toBeLessThan(2);
+});
+
+test("a new game has its sound, also as the first one after a reload", async ({ page }) => {
+  const begun = await listen(page);
+  await fixSeed(page);
+  await settle(page, { musicVolume: 0, ambienceVolume: 0, fireVolume: 0 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "New game" }).click();
+  await page.getByRole("button", { name: /^Novice/ }).click();
+  await expect(page.locator("[data-square]")).toHaveCount(49);
+  await expect.poll(async () => (await begun()).length).toBe(1);
+  // The list of levels is open again after a reload, so the first press begins a game at once.
+  await page.goto("/");
+  await page.getByRole("button", { name: "New game" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: /^Novice/ }).click();
+  await expect(page.locator("[data-square]")).toHaveCount(49);
+  await expect.poll(async () => (await begun()).length).toBe(1);
+});
+
 test("the board is a grid that says what a key did", async ({ page }) => {
   await open(page);
   await expect(page.getByRole("grid", { name: "Castle board" }).getByRole("row")).toHaveCount(7);
