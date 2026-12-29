@@ -21,9 +21,9 @@ const solve = (change: Partial<Solve> = {}): Solve => ({
   ...change,
 });
 
-it("adds a minute per hint", () => {
+it("adds 30 seconds per hint", () => {
   expect(finalTime(100, 0)).toBe(100);
-  expect(finalTime(100, 2)).toBe(220);
+  expect(finalTime(100, 2)).toBe(160);
 });
 
 it("gives local days, and the day before across months and years", () => {
@@ -46,8 +46,8 @@ describe("recording a solve", () => {
   it("records the first solve of a level as its best", () => {
     const { scores, result, previousBest } = recordSolve(emptyScores(), solve({ hints: 1 }));
     expect(previousBest).toBeNull();
-    expect(result).toEqual({ level: "novice", seed: 1, time: 160, hints: 1, day: "2026-12-09", best: true });
-    expect(scores.levels.novice).toEqual({ solved: 1, clean: 0, totalTime: 160, best: { time: 160, hints: 1 } });
+    expect(result).toEqual({ level: "novice", seed: 1, time: 130, hints: 1, day: "2026-12-09", best: true });
+    expect(scores.levels.novice).toEqual({ solved: 1, clean: 0, totalTime: 130, best: { time: 130, hints: 1 } });
     expect(scores.recent).toEqual([result]);
     expect(scores.streak).toEqual({ days: 1, last: "2026-12-09" });
   });
@@ -58,8 +58,8 @@ describe("recording a solve", () => {
     expect(slower.result.best).toBe(false);
     expect(slower.previousBest).toEqual({ time: 100, hints: 0 });
     scores = slower.scores;
-    // 50 s plus a hint is 110 s: slower than 100 s.
-    scores = recordSolve(scores, solve({ elapsed: 50, hints: 1 })).scores;
+    // 80 s plus a hint is 110 s: slower than 100 s.
+    scores = recordSolve(scores, solve({ elapsed: 80, hints: 1 })).scores;
     const faster = recordSolve(scores, solve({ elapsed: 90 }));
     expect(faster.result.best).toBe(true);
     expect(faster.scores.levels.novice).toEqual({

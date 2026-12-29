@@ -194,9 +194,17 @@
     }
     event.preventDefault();
   }
+
+  /** An arrow brings the focus to the board from anywhere that has no use for it. */
+  function arrow(event: KeyboardEvent) {
+    if (!event.key.startsWith("Arrow") || event.ctrlKey || event.metaKey || event.altKey || busy) return;
+    if (event.target instanceof Element && event.target.closest("[data-square], input, [popover]")) return;
+    board?.querySelector<HTMLElement>("[data-square][tabindex='0']")?.focus();
+    event.preventDefault();
+  }
 </script>
 
-<svelte:window onpointermove={move} onpointerup={up} onpointercancel={up} />
+<svelte:window onkeydown={arrow} onpointermove={move} onpointerup={up} onpointercancel={up} />
 
 <div class={["stage", { busy }]} bind:clientWidth={width}>
   <canvas bind:this={canvas} aria-hidden="true"></canvas>
@@ -249,7 +257,7 @@
             {:else if cell === hauntedSquare && !alive}
               <img class="wraith" src={wraith} alt="" />
             {:else if content === "mark"}
-              <img src={cross} alt="" />
+              <img class="cross" src={cross} alt="" />
             {:else if !play.isBlocked(cell) && play.guarded.has(cell) && (dots || play.hint)}
               <img class={{ aside: clue }} src={dot} alt="" />
             {/if}
@@ -364,6 +372,10 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
+  }
+
+  .cross {
+    transform: scale(0.9);
   }
 
   /* On a portal the dot moves to the corner. */

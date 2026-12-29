@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The score rule: the solving time plus a minute per hint. Results are kept per level, with the best
+// The score rule: the solving time plus half a minute per hint. Results are kept per level, with the best
 // time and the hints it took, the last 20 results and the day streak.
 
 import type { Level } from "../engine";
@@ -9,7 +9,7 @@ import { HINT_PENALTY } from "./play.svelte";
 /** Results kept for Best times' recent games. */
 export const RECENT_LIMIT = 20;
 
-/** The final time: seconds played plus the hints' minutes. */
+/** The final time: seconds played plus the hints' penalties. */
 export const finalTime = (elapsed: number, hints: number): number => elapsed + hints * HINT_PENALTY;
 
 const pad = (n: number): string => String(n).padStart(2, "0");
@@ -36,7 +36,7 @@ export const liveStreak = (streak: Scores["streak"], day: string): number =>
 export interface Solve {
   readonly level: Level;
   readonly seed: number;
-  /** Seconds played, without the hints' minutes. */
+  /** Seconds played, without the hints' penalties. */
   readonly elapsed: number;
   readonly hints: number;
   /** The local day, YYYY-MM-DD. */

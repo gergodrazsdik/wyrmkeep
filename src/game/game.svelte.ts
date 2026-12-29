@@ -39,7 +39,7 @@ export class Game {
     this.clock = new Clock(resumed?.elapsed, options.now);
   }
 
-  /** The time to show: seconds played plus the hints' minutes. */
+  /** The time to show: seconds played plus the hints' penalties. */
   get time(): number {
     return finalTime(this.clock.seconds, this.play.hints);
   }

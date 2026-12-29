@@ -93,7 +93,7 @@ const en = {
     "Every keep has exactly one solution, and logic alone finds it. If a square can’t hold a dragon, there is always a reason.",
   "help.play": "Playing",
   "help.undo": "Undo takes back a move, as many as you like. Check marks what is wrong on the board, for free.",
-  "help.hint": "A hint explains the next step and adds a minute to your time.",
+  "help.hint": "A hint explains the next step and adds 30 seconds to your time.",
   "help.keys":
     "Keys: the arrows move between squares, X rules one out, D places a dragon, Z undoes, H gives a hint, P pauses.",
   "help.twists": "Twists",
@@ -231,7 +231,7 @@ const en = {
   "play.failed": "The puzzle couldn’t be made.",
   "play.how":
     "Tap a square once to rule it out, twice for a dragon, a third time to clear it. Drag to rule out several.",
-  "play.keys": "A hint explains the next step and adds a minute. Keys: arrows, X, D, Z to undo, H for a hint.",
+  "play.keys": "A hint explains the next step and adds 30 seconds. Keys: arrows, X, D, Z to undo, H for a hint.",
   "play.again": "Try again",
   "play.placeDragon": "Place the dragon",
   "play.markSquares": "Mark the squares",
@@ -363,7 +363,7 @@ const hu: Catalogue = {
   "help.play": "Játék közben",
   "help.undo":
     "A Visszavonás egy-egy lépést vesz vissza, akárhányat. Az Ellenőrzés ingyen megjelöli, mi hibás a táblán.",
-  "help.hint": "A tipp elmagyarázza a következő lépést, és egy percet ad az időhöz.",
+  "help.hint": "A tipp elmagyarázza a következő lépést, és 30 másodpercet ad az időhöz.",
   "help.keys":
     "Billentyűk: a nyilak lépnek a mezők között, az X kizár egy mezőt, a D sárkányt tesz rá, a Z visszavon, a H tippet ad, a P szünetet tart.",
   "help.twists": "Különlegességek",
@@ -501,7 +501,7 @@ const hu: Catalogue = {
   "play.how":
     "Egy koppintás kizárja a mezőt, a második sárkányt tesz rá, a harmadik kiüríti. Húzással egyszerre többet is kizárhatsz.",
   "play.keys":
-    "A tipp elmagyarázza a következő lépést, és egy percet ad az időhöz. Billentyűk: nyilak, X, D, Z a visszavonáshoz, H a tipphez.",
+    "A tipp elmagyarázza a következő lépést, és 30 másodpercet ad az időhöz. Billentyűk: nyilak, X, D, Z a visszavonáshoz, H a tipphez.",
   "play.again": "Újra",
   "play.placeDragon": "Sárkány a helyére",
   "play.markSquares": "Mezők kizárása",

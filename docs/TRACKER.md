@@ -4,15 +4,12 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0028, F-0004, Q-0002, MT-0002.
+Next free IDs: T-0029, F-0004, Q-0002, MT-0002.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-- T-0020
-- T-0023
-- T-0027
 - T-0024
 
 ## Maintainer steps
@@ -58,7 +55,7 @@ Done when nothing the prototype does is missing and the board has its sounds.
 - [x] T-0012 `src/effects/`: the living board: fire, smoke, fog, portals, light, the wraith and moving dragons. [#16](https://github.com/gergodrazsdik/wyrmkeep/pull/16). Done 2026-12-29: smooth on the maintainer's phone
 - [x] T-0015 `src/effects/`: above the board: the painted sky, castle and 3D dragon, the ivy and the moving carvings. [#17](https://github.com/gergodrazsdik/wyrmkeep/pull/17). Done 2026-12-29: smooth on the maintainer's phone
 - [x] T-0013 `src/audio/`: ambient sound and sound effects, each with a volume. Done 2026-12-28, [#18](https://github.com/gergodrazsdik/wyrmkeep/pull/18). The maintainer's notes on the samples are T-0020
-- [~] T-0020 The second round of sounds, after the maintainer's notes: new effects, clashes and roars of several lengths, a hum that changes its harmony, the fire apart from the wind, and old tunes on a lute. [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23), then new crackles and landing in [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26). Still to do: the maintainer's verdict on the landing (the fire became a recording in T-0025)
+- [x] T-0020 The second round of sounds, after the maintainer's notes: new effects, clashes and roars of several lengths, a hum that changes its harmony, the fire apart from the wind, and old tunes on a lute. [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23), then new crackles and landing in [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26). Done 2026-12-29: all approved but the landing, whose roar gets longer in T-0028. The fire became a recording in T-0025
 
 ### Milestone 4: game shell
 
@@ -73,17 +70,18 @@ Done when a solved puzzle shows in best times after a reload.
 
 - [x] T-0021 Offline play, installing as an app, and updates between games ([ADR 0003](adr/0003-updates-between-games.md)). Done 2026-12-29, merged with [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26)
 - [x] T-0022 App icons and the link preview. Done 2026-12-29, merged with [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26)
-- [~] T-0023 A keyboard and screen reader pass over every screen, and the Hungarian texts read through once more. [#25](https://github.com/gergodrazsdik/wyrmkeep/pull/25). Still to do: hear it in a real screen reader
+- [x] T-0023 A keyboard and screen reader pass over every screen, and the Hungarian texts read through once more. [#25](https://github.com/gergodrazsdik/wyrmkeep/pull/25). Done 2026-12-29, after the maintainer tried the game with a screen reader
 - [x] T-0025 The fire as a real recording in the public domain, a master volume, and the lute stepping back when a puzzle is solved. Done 2026-12-29, [#27](https://github.com/gergodrazsdik/wyrmkeep/pull/27)
 - [x] T-0026 A night behind every page, raised round buttons, mute and volumes on every screen, and the author's link. Done 2026-12-29, [#27](https://github.com/gergodrazsdik/wyrmkeep/pull/27), with T-0025, because both change the volumes
-- [~] T-0027 The wait for the first board: a window that lights up in place of the black area, and a puzzle made ahead already on Home. [#28](https://github.com/gergodrazsdik/wyrmkeep/pull/28)
+- [x] T-0027 The wait for the first board: a window that lights up in place of the black area, and a puzzle made ahead already on Home. Done 2026-12-29, [#28](https://github.com/gergodrazsdik/wyrmkeep/pull/28)
 - [x] F-0003 The sound button made the game's parchments wider than a narrow phone. Fixed 2026-12-29, with a test at 320 px, [#28](https://github.com/gergodrazsdik/wyrmkeep/pull/28)
+- [x] T-0028 Findings from playtesting: a smaller cross, a longer roar when a dragon is placed, 30 seconds for a hint, and arrow keys that work from the start. Done 2026-12-29, [#29](https://github.com/gergodrazsdik/wyrmkeep/pull/29)
 - [ ] T-0024 Release 1.0: what the maintainer's playtesting brings, and search engines allowed in
 
 ## Questions
 
-- [ ] Q-0001 Where do the sounds come from? Default: made by our own programs, like the art, with public domain recordings where those sound better. Decided on samples, in T-0020. The fire is one: CC0, from Freesound. The tunes are traditional and in the public domain, played by our own code
+- [x] Q-0001 Where do the sounds come from? Answered 2026-12-29: made by our own programs, like the art, with public domain recordings where those sound better. The fire is one: CC0, from Freesound. The tunes are traditional and in the public domain, played by our own code
 
 ## Maintenance
 
-- [ ] MT-0001 TypeScript 7 has no compiler API yet, which svelte-check and typescript-eslint need. Move once they support it; until then Dependabot skips its major version
+- [ ] MT-0001 TypeScript 7 has no compiler API yet, which svelte-check and typescript-eslint need. Move once they support it; until then Dependabot skips its major version. Checked 2026-12-29: svelte-check 4.8.2 takes TypeScript 7.1, typescript-eslint 8.79 still stops before 6.1

@@ -12,7 +12,7 @@ export interface SavedGame {
   readonly position: string;
   /** Positions to undo to, oldest first, encoded the same way. */
   readonly history: readonly string[];
-  /** Seconds played, without the hints' minutes. */
+  /** Seconds played, without the hints' penalties. */
   readonly elapsed: number;
   readonly hints: number;
 }

@@ -22,7 +22,7 @@ import {
 export const HISTORY_LIMIT = 200;
 
 /** A hint adds this to the time, in seconds. */
-export const HINT_PENALTY = 60;
+export const HINT_PENALTY = 30;
 
 export interface Hint {
   step: Step;
