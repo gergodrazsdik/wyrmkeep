@@ -62,12 +62,12 @@
   <section class="leaf" aria-labelledby="sound">
     <h2 id="sound">{m["settings.sound"]}</h2>
     <Volumes />
-    <p class="quiet">{m["settings.music"]}</p>
   </section>
 
   <section class="leaf" aria-labelledby="about">
     <h2 id="about">{m["settings.about"]}</h2>
     <p>{m["settings.aboutText"]}</p>
+    <p class="quiet">{m["settings.music"]}</p>
     <div class="version" aria-live="polite">
       <p>
         <strong>{m[`offline.${offline.state}`]}</strong><br />

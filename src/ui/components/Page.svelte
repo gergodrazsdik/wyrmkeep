@@ -33,7 +33,8 @@
     gap: 1.1rem;
     max-width: 40rem;
     margin: 0 auto;
-    padding: 1rem 1rem 2.5rem;
+    /* Clear of a phone's camera. */
+    padding: max(1.6rem, calc(env(safe-area-inset-top) + 0.4rem)) 1rem 2.5rem;
   }
 
   header {

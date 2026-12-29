@@ -82,7 +82,7 @@
 
 <style>
   main {
-    padding: 1rem 1rem 2.5rem;
+    padding: max(1rem, env(safe-area-inset-top)) 1rem 2.5rem;
     overflow-x: clip;
     text-align: center;
   }

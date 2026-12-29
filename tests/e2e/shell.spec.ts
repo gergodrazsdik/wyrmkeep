@@ -197,3 +197,15 @@ test("the window is lit while a puzzle is made", async ({ page }) => {
   await expect(page.locator("[data-square]")).toHaveCount(0);
   expect(await violations(page)).toEqual([]);
 });
+
+test("the parchments fit a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const level of ["apprentice", "sorcerer", "archmage"]) {
+    await page.goto(`/play?level=${level}&seed=5`);
+    await page.locator("[data-square]").first().waitFor();
+    const right = await page.locator(".book *").evaluateAll((all) => {
+      return Math.max(...all.map((one) => one.getBoundingClientRect().right));
+    });
+    expect(right).toBeLessThanOrEqual(320 - 16);
+  }
+});
