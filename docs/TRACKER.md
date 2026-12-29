@@ -10,9 +10,7 @@ Next free IDs: T-0029, F-0004, Q-0002, MT-0002.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-- T-0028
 - T-0024
-- T-0023
 
 ## Maintainer steps
 
@@ -72,12 +70,12 @@ Done when a solved puzzle shows in best times after a reload.
 
 - [x] T-0021 Offline play, installing as an app, and updates between games ([ADR 0003](adr/0003-updates-between-games.md)). Done 2026-12-29, merged with [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26)
 - [x] T-0022 App icons and the link preview. Done 2026-12-29, merged with [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26)
-- [~] T-0023 A keyboard and screen reader pass over every screen, and the Hungarian texts read through once more. [#25](https://github.com/gergodrazsdik/wyrmkeep/pull/25). Still to do: hear it in a real screen reader
+- [x] T-0023 A keyboard and screen reader pass over every screen, and the Hungarian texts read through once more. [#25](https://github.com/gergodrazsdik/wyrmkeep/pull/25). Done 2026-12-29, after the maintainer tried the game with a screen reader
 - [x] T-0025 The fire as a real recording in the public domain, a master volume, and the lute stepping back when a puzzle is solved. Done 2026-12-29, [#27](https://github.com/gergodrazsdik/wyrmkeep/pull/27)
 - [x] T-0026 A night behind every page, raised round buttons, mute and volumes on every screen, and the author's link. Done 2026-12-29, [#27](https://github.com/gergodrazsdik/wyrmkeep/pull/27), with T-0025, because both change the volumes
 - [x] T-0027 The wait for the first board: a window that lights up in place of the black area, and a puzzle made ahead already on Home. Done 2026-12-29, [#28](https://github.com/gergodrazsdik/wyrmkeep/pull/28)
 - [x] F-0003 The sound button made the game's parchments wider than a narrow phone. Fixed 2026-12-29, with a test at 320 px, [#28](https://github.com/gergodrazsdik/wyrmkeep/pull/28)
-- [~] T-0028 Findings from playtesting: a smaller cross, a longer roar when a dragon is placed, 30 seconds for a hint, and arrow keys that work from the start. [#29](https://github.com/gergodrazsdik/wyrmkeep/pull/29)
+- [x] T-0028 Findings from playtesting: a smaller cross, a longer roar when a dragon is placed, 30 seconds for a hint, and arrow keys that work from the start. Done 2026-12-29, [#29](https://github.com/gergodrazsdik/wyrmkeep/pull/29)
 - [ ] T-0024 Release 1.0: what the maintainer's playtesting brings, and search engines allowed in
 
 ## Questions
