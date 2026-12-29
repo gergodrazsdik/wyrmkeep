@@ -16,7 +16,7 @@ Where the truth lives:
 - [docs/prototype/](docs/prototype/README.md): the playable prototype, the reference for rules, effects and look.
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 
-**Milestones 1 to 4 are built: the pipeline, the engine, the play screen and the game shell. Milestone 5, polish and 1.0, is in progress, and the effects wait for measurements on a phone.** The brief and this file describe the finished game; the tracker says what exists.
+**Version 1.0 is released** (T-0024): all five milestones are built. The tracker says what's next. A release raises `package.json`'s version, which Settings shows; the maintainer tags it on `main`.
 
 ## Layout
 
@@ -24,7 +24,7 @@ Where the truth lives:
 AGENTS.md CLAUDE.md README.md LICENSE
 src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/, storage/, sw/ (the service worker), effects/ (canvas), audio/, ui/ (Svelte), styles/ (tokens, fonts, base), i18n/ (catalogues)
 tests/             e2e/ (Playwright), and a folder per module (Vitest)
-public/            copied into the build as is: staticwebapp.config.json, icons, robots.txt
+public/            copied into the build as is: staticwebapp.config.json, manifest.webmanifest, icons, og-image.jpg, robots.txt, sitemap.xml, llms.txt
 art/               the programs that make the pictures and sounds; their output is committed (art/README.md)
 infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments
 infra/app/         OpenTofu root CI plans and applies: the Static Web App and its custom domain

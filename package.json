@@ -1,6 +1,6 @@
 {
   "name": "wyrmkeep",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "A no-guess dragon placement puzzle that runs entirely in the browser.",

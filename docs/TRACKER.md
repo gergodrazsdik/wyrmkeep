@@ -10,7 +10,7 @@ Next free IDs: T-0031, F-0009, Q-0002, MT-0002.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-- T-0024
+Nothing planned. Version 1.0 is released.
 
 ## Maintainer steps
 
@@ -83,7 +83,7 @@ Done when a solved puzzle shows in best times after a reload.
 - [x] T-0030 Easier twists on the easier levels, with generator version 2. Links from version 1 no longer open; a game that was begun goes on. Done 2026-12-29, [#34](https://github.com/gergodrazsdik/wyrmkeep/pull/34)
 - [x] F-0007 The owl came too seldom, and the fire and the music were too loud beside the night. Fixed 2026-12-29: the owl is every other far call, the fire is 20% quieter and the music 25%, [#35](https://github.com/gergodrazsdik/wyrmkeep/pull/35)
 - [x] F-0008 Music, night sounds and fire weren't in balance with their sliders at the same place. Fixed 2026-12-29: the fire is 30% quieter and the music 20%, and the three sliders start at the same place, [#36](https://github.com/gergodrazsdik/wyrmkeep/pull/36)
-- [ ] T-0024 Release 1.0: what the maintainer's playtesting brings, and search engines allowed in
+- [x] T-0024 Release 1.0: `package.json`'s version to 1.0.0, search engines allowed in, with robots.txt, sitemap.xml, llms.txt and structured data; README.md and AGENTS.md say so. The maintainer's playtesting is in T-0028 to T-0030 and F-0003 to F-0008. Done 2026-12-29, [#37](https://github.com/gergodrazsdik/wyrmkeep/pull/37)
 
 ## Questions
 
