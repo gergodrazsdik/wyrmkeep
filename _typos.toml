@@ -1,7 +1,7 @@
 # typos configuration (https://github.com/crate-ci/typos). Adapted from hu-transit-mcp-remote (MIT-0).
 [files]
-# The licence is verbatim; the prototype is kept as it was.
-extend-exclude = ["LICENSE", "docs/prototype/index.html", "docs/prototype/src/"]
+# The licence is verbatim.
+extend-exclude = ["LICENSE"]
 
 [default]
 # Unicode code points and ranges (src/styles/fonts.css: U+0100-02BA) are hex, not words.

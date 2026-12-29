@@ -189,11 +189,6 @@ icons:
 night:
     node art/night.ts
 
-# Rebuild docs/prototype/index.html from its sources
-[group('dev')]
-prototype:
-    python3 docs/prototype/src/build.py
-
 # Shell for the bootstrap recipes, run in infra/bootstrap: does the state Key Vault exist (its name
 # resolves)? Without getent, a name_suffix or working DNS it can't tell, and answers yes.
 _state_vault_check := 'suffix=$(sed -n "s/^[[:space:]]*name_suffix[[:space:]]*=[[:space:]]*\"\([a-z0-9]*\)\".*/\1/p" bootstrap.auto.tfvars 2>/dev/null || true); state_exists() { [ -z "$suffix" ] || ! command -v getent >/dev/null || ! getent hosts login.microsoftonline.com >/dev/null || getent hosts "kv-wyrmkeep-tf-$suffix.vault.azure.net" >/dev/null; }'

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Batches of puzzles: every one is fair (BRIEF.md, "Rules"), whatever its level and twists, and the
-// hints alone finish it. The prototype isn't involved, so this stays when the generator moves on.
+// hints alone finish it.
 import { describe, expect, it } from "vitest";
 import {
   boardSize,

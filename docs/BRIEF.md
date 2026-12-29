@@ -4,7 +4,7 @@ What is being built and in which order. Agreed with the maintainer on 2026-12-28
 
 ## Summary
 
-Wyrmkeep is a generated, no-guess puzzle in the family of the eight queens problem, with dragons for queens, coloured chambers and twists that change the rules. It runs entirely in the browser, as static files on the Azure Static Web Apps Free plan, with no backend and no account. The working [prototype](prototype/README.md) supplies the engine, the rules and the look; [Sixes](https://github.com/gergodrazsdik/sixes) supplies the structure around them.
+Wyrmkeep is a generated, no-guess puzzle in the family of the eight queens problem, with dragons for queens, coloured chambers and twists that change the rules. It runs entirely in the browser, as static files on the Azure Static Web Apps Free plan, with no backend and no account. The working prototype, which the tag `v1.0.0` still has in `docs/prototype/`, supplies the engine, the rules and the look; [Sixes](https://github.com/gergodrazsdik/sixes) supplies the structure around them.
 
 ## The game
 
