@@ -21,7 +21,7 @@ FINE = 4
 
 
 def randoms(seed, count):
-    """The game's own random numbers (mulberry32), so the grain is the prototype's."""
+    """The game's own random numbers (mulberry32), so the grain is always the same."""
     mask = 0xFFFFFFFF
     a = seed
     values = []

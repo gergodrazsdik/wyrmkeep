@@ -13,7 +13,6 @@ Where the truth lives:
 - [docs/BRIEF.md](docs/BRIEF.md): scope, rules, architecture, decisions, milestones, quality bars. Read the relevant sections before any non-trivial work.
 - [docs/adr/](docs/adr/README.md): decisions made after the brief. Where an ADR and the brief differ, the ADR is current.
 - [docs/design.md](docs/design.md): the look: rules and tokens.
-- [docs/prototype/](docs/prototype/README.md): the playable prototype, the reference for rules, effects and look.
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 
 **Version 1.0 is released** (T-0024): all five milestones are built. The tracker says what's next. A release raises `package.json`'s version, which Settings shows; the maintainer tags it on `main`.
@@ -34,10 +33,10 @@ lefthook.yml       git hooks: the lint checks on staged files, the commit messag
 .claude/           settings.json: the Claude Code sandbox and deny rules
 .github/           workflows/, actions/setup-infra-tools, rulesets/main.json, dependabot.yml
 scripts/           helpers the recipes, hooks and workflows call
-docs/              the brief, the design, the ADRs, the tracker, the prototype
+docs/              the brief, the design, the ADRs, the tracker
 ```
 
-The lint and tool configs sit at the root. The linters skip the prototype's code. Keep this tree current when you add top-level folders.
+The lint and tool configs sit at the root. Keep this tree current when you add top-level folders.
 
 ## Working agreement
 
@@ -64,7 +63,7 @@ The `gergodrazsdik.com` zone belongs to another repository, dg-dns. Nothing here
 
 - **The engine is pure.** `src/engine/` imports nothing from outside itself: no Svelte, no DOM, no `Math.random`, no clock. Randomness comes from the seeded generator passed in, so the same level and seed always give the same puzzle. Share links depend on it. ESLint enforces it.
 - **The engine runs in a Web Worker**, in short slices, with coarse calls: once per puzzle or hint, never per square.
-- **The port matches the prototype.** `tests/engine/parity.test.ts` compares the engine's steps with the prototype's. Change how the engine reasons only on purpose, after the port is complete.
+- **How the engine reasons is settled.** The hints and the levels depend on it: change it only on purpose, with `tests/engine/positions.test.ts` and the recorded seeds.
 - **The generator has a version.** A change that makes a level and seed produce a different puzzle raises it, on purpose, together with the recorded seed list.
 - **Every puzzle is fair:** exactly one solution, found by logic alone, with no clue that isn't needed.
 - **Effects and sound are told what happened** and decide themselves what to draw or play. The board works, and is tested, without them.
@@ -112,7 +111,6 @@ Use `just`; `just --list` describes every recipe.
 | `just sounds` | Makes the sounds again (`src/assets/sounds/`), after a change to `art/sounds.py`; needs ffmpeg |
 | `just fire` | Cuts the crackling fire out of its recording again, after a change to `art/fire.py`; needs ffmpeg |
 | `just night` | Paints the night behind the pages again (`src/assets/night/`), after a change to `art/night.ts` or `art/night/` |
-| `just prototype` | Rebuilds the prototype's page from its sources |
 | `just claude` | Starts Claude Code as the session `wyrmkeep` |
 
 The maintainer's recipes, never run by agents: `bootstrap-first-run`, `bootstrap-plan`, `bootstrap-apply`, `bootstrap-migrate` and `github-settings`. `just github-settings-check` only reads, and agents may run it.

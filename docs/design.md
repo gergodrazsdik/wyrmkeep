@@ -1,6 +1,6 @@
 # The design
 
-How Wyrmkeep looks and why. The [prototype](prototype/README.md) is the reference for anything this file doesn't say.
+How Wyrmkeep looks and why. For anything this file doesn't say, the game itself is the reference.
 
 ## The idea
 

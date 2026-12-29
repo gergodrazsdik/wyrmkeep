@@ -18,7 +18,7 @@ import {
   type Position,
 } from "./position";
 
-/** Undo steps kept, as in the prototype. */
+/** Undo steps kept. */
 export const HISTORY_LIMIT = 200;
 
 /** A hint adds this to the time, in seconds. */

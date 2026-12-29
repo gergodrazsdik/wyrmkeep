@@ -15,4 +15,4 @@ The programs that draw the game's pictures. Their output is committed, so buildi
 
 `carving/relief.py` is the shared carving tool: a height map with tubes, plates, leaves and towers, lit from the upper left. `carving/emblems.py` puts the silhouettes on the frame's shields.
 
-The programs always give the same files, so a change in the output means that a program changed. They came from the prototype (`docs/prototype/src/carve/`).
+The programs always give the same files, so a change in the output means that a program changed.
