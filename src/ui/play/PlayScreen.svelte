@@ -24,6 +24,7 @@
   import { clockTime } from "../time";
   import Board from "./Board.svelte";
   import type { Casting } from "./casting";
+  import CastingWindow from "./Casting.svelte";
   import Coach from "./Coach.svelte";
   import Paused from "./Paused.svelte";
   import Rules from "./Rules.svelte";
@@ -201,7 +202,7 @@
               }}
             />{/key}
         {:else}
-          <div class="empty"></div>
+          <CastingWindow moving={prefs.effects && casting?.failed !== true} />
         {/if}
       </Keep>
     </div>
@@ -211,8 +212,10 @@
     <section class="leaf" aria-label={m["play.game"]}>
       <div class="status">
         <a class="round" href="/" aria-label={m["nav.home"]}><Icon name="home" /></a>
-        <b>{m[`level.${level}`]}</b>
-        <span class="time" role="timer" aria-label={m["play.time"]}>{time}</span>
+        <div class="what">
+          <b>{m[`level.${level}`]}</b>
+          <span class="time" role="timer" aria-label={m["play.time"]}>{time}</span>
+        </div>
         <Sound />
         <button
           class="round"
@@ -279,7 +282,7 @@
     gap: 1.1rem;
     max-width: 71rem;
     margin: 0 auto;
-    padding: 1rem 1rem 2.5rem;
+    padding: max(1rem, env(safe-area-inset-top)) 1rem 2.5rem;
     overflow-x: clip;
   }
 
@@ -294,11 +297,6 @@
     margin: 0 auto;
   }
 
-  .empty {
-    aspect-ratio: 1;
-    background: var(--lead);
-  }
-
   .book {
     display: grid;
     gap: 1.1rem;
@@ -311,12 +309,19 @@
     gap: 0.75rem;
   }
 
+  .what {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
   .status b {
     font: 700 1.6rem/1.1 var(--title);
   }
 
   .time {
-    margin-left: auto;
     font-size: 1.3rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -336,9 +341,37 @@
       margin: 0 -0.625rem;
     }
 
+    /* Between three buttons there is room for one of them at a time. */
+    .status {
+      gap: 0.45rem;
+    }
+
+    .what {
+      display: grid;
+    }
+
+    .status b {
+      font-size: 1.45rem;
+    }
+
+    .time {
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+
     .tools .button {
       padding-inline: 0.1rem;
       font-size: 0.95rem;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .tools {
+      gap: 0.3rem;
+    }
+
+    .tools .button {
+      font-size: 0.85rem;
     }
   }
 

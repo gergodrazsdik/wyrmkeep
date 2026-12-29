@@ -185,3 +185,27 @@ test("every screen has the sound button, which mutes and turns down", async ({ p
   await page.getByLabel("Master volume").fill("0.5");
   await expect(mute).toHaveAttribute("aria-pressed", "false");
 });
+
+test("the window is lit while a puzzle is made", async ({ page }) => {
+  // The engine never answers, so the wait lasts.
+  await page.addInitScript(() => {
+    Worker.prototype.postMessage = () => undefined;
+  });
+  await page.goto("/play?level=novice&seed=7");
+  await expect(page.locator(".window i")).toHaveCount(49);
+  await expect(page.getByText("Casting a new puzzle.")).toBeVisible();
+  await expect(page.locator("[data-square]")).toHaveCount(0);
+  expect(await violations(page)).toEqual([]);
+});
+
+test("the parchments fit a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const level of ["apprentice", "sorcerer", "archmage"]) {
+    await page.goto(`/play?level=${level}&seed=5`);
+    await page.locator("[data-square]").first().waitFor();
+    const right = await page.locator(".book *").evaluateAll((all) => {
+      return Math.max(...all.map((one) => one.getBoundingClientRect().right));
+    });
+    expect(right).toBeLessThanOrEqual(320 - 16);
+  }
+});

@@ -24,6 +24,7 @@ It should look made, not drawn: stone, wood, smoke and light with depth, and nev
 
 - **Home, the game and a pause share the keep.** The window holds the board, or a parchment with a menu in its place. A pause hides the board.
 - **New game and Settings are pages of the book:** a title on the night with the way back, and parchment under it. They lie over the screen they were opened from.
+- **While the first puzzle is made,** a light wanders behind the dark glass, and the dragon glows in front of it. A new board fades in.
 - **Every screen has the sound button.** It opens a small parchment with mute, the master volume and the volume of each kind of sound.
 - **A press on a level starts it.** Nothing else needs choosing.
 

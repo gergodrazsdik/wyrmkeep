@@ -16,6 +16,8 @@ html {
 
 body {
   margin: 0;
+  /* On its side, a phone has its camera left or right. */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   min-height: 100dvh;
   color: var(--glow);
   font: 400 1.0625rem/1.45 var(--body);
