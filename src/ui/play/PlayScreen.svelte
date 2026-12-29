@@ -72,7 +72,7 @@
         if (isMine()) casting = current = { attempt, failed: false };
       });
       if (!isMine()) return;
-      if (game) player.play("new");
+      player.play("new");
       begin(new Game(puzzle, docs));
     } catch {
       if (isMine()) casting = { attempt: 0, failed: true };

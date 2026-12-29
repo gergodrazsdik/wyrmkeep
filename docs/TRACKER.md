@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0032, F-0009, Q-0002, MT-0002.
+Next free IDs: T-0032, F-0011, Q-0002, MT-0002.
 
 ## Now
 
@@ -88,6 +88,8 @@ Done when a solved puzzle shows in best times after a reload.
 ### After 1.0
 
 - [x] T-0031 The prototype is gone from the repository, with the test that compared the engine with it. The tag `v1.0.0` keeps it. Done 2026-12-29, [#38](https://github.com/gergodrazsdik/wyrmkeep/pull/38)
+- [x] F-0009 After a reload the lute began only 15 seconds after the first press. Fixed 2026-12-29: it begins within about 2 seconds, [#39](https://github.com/gergodrazsdik/wyrmkeep/pull/39)
+- [x] F-0010 The new game sound played only when a puzzle replaced another one, not for a game begun from Home. Fixed 2026-12-29: every new puzzle has it, also as the first sound after a reload, [#39](https://github.com/gergodrazsdik/wyrmkeep/pull/39)
 
 ## Questions
 

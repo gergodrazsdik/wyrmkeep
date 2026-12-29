@@ -45,10 +45,16 @@ const LUTE_GAIN = 0.36;
 /** The lute steps back when a puzzle is solved, for this many seconds. */
 const LUTE_UNDER_CHOIR = 0.08;
 const CHOIR = 4.2;
-/** Seconds before the first tune. */
-const FIRST_TUNE = 12;
+/** The first tune comes soon after the first press, with less time for the hum, which is only beginning itself. */
+const FIRST_TUNE = 0.5;
+const FIRST_AHEAD = 1;
+/** Seconds until a tune that couldn't begin is tried again. */
+const RETRY = 1;
 /** The same effect again sooner than this, in seconds, is left out: a fast stroke over many squares. */
 const REPEAT = 0.07;
+/** An effect that isn't loaded this many seconds after its move comes too late. A new puzzle's may: it can be the first press's. */
+const LATE = 0.3;
+const LATE_NEW = 2;
 
 /** Loudness as the ear hears it: halfway on the slider sounds about half as loud. */
 const gainOf = (volume: number) => volume ** 2;
@@ -134,7 +140,8 @@ export class Player {
   play(effect: Effect): void {
     if (!this.#stage || this.#volumes.master * this.#volumes.effects === 0) return;
     const { context, channels, lute } = this.#stage;
-    if (context.state !== "running") return;
+    // A new puzzle's sound waits for a context that is only starting.
+    if (context.state !== "running" && (effect !== "new" || document.hidden)) return;
     const asked = context.currentTime;
     if (asked - (this.#played.get(effect) ?? -1) < REPEAT) return;
     this.#played.set(effect, asked);
@@ -142,7 +149,7 @@ export class Player {
     const turn = this.#turns.get(effect) ?? 0;
     this.#turns.set(effect, turn + 1);
     const source = versions[turn % versions.length];
-    if (source) void this.#start(source, channels.effects, asked);
+    if (source) void this.#start(source, channels.effects, asked + (effect === "new" ? LATE_NEW : LATE));
     if (effect === "solved") {
       // The choir and the bells are in no tune's key.
       lute.gain.cancelScheduledValues(asked);
@@ -210,7 +217,7 @@ export class Player {
         under.gain.setTargetAtTime(1, now + CALL_LASTS, 1);
       });
     } else {
-      this.#playTune(to, Math.floor(Math.random() * TUNES.length), FIRST_TUNE);
+      this.#playTune(to, Math.floor(Math.random() * TUNES.length), FIRST_TUNE, FIRST_AHEAD);
     }
   }
 
@@ -239,11 +246,11 @@ export class Player {
     }
   }
 
-  #playTune(to: GainNode, index: number, rest: number): void {
-    setTimeout(() => void this.#tryTune(to, index), rest * 1000);
+  #playTune(to: GainNode, index: number, rest: number, ahead = HUM_AHEAD): void {
+    setTimeout(() => void this.#tryTune(to, index, ahead), rest * 1000);
   }
 
-  async #tryTune(to: GainNode, index: number): Promise<void> {
+  async #tryTune(to: GainNode, index: number, ahead: number): Promise<void> {
     const { context } = to;
     const tune = TUNES[index];
     // Not in silence, nor over the last tune, which waits while the page is out of view.
@@ -252,14 +259,14 @@ export class Player {
       this.#music ??= new Music(context, to);
       await this.#music.prepare(tune);
       if (free()) {
-        this.#tuneEnds = this.#music.play(tune, context.currentTime + HUM_AHEAD);
+        this.#tuneEnds = this.#music.play(tune, context.currentTime + ahead);
         this.#moveHum(context.currentTime);
         const next = nextTune(index, Math.random);
         this.#playTune(to, next.index, this.#tuneEnds - context.currentTime + next.rest);
         return;
       }
     }
-    this.#playTune(to, index, 5);
+    this.#playTune(to, index, RETRY, ahead);
   }
 
   #audible(channel: Channel): boolean {
@@ -285,10 +292,10 @@ export class Player {
     node.start(0, LOOP_START);
   }
 
-  /** Plays once. An effect that was `asked` for long ago, while it loaded, comes too late. */
-  async #start(source: string, to: AudioNode, asked?: number): Promise<void> {
+  /** Plays once, unless it is loaded only after the moment `latest`. */
+  async #start(source: string, to: AudioNode, latest = Infinity): Promise<void> {
     const buffer = await this.#load(source);
-    if (!buffer || (asked !== undefined && to.context.currentTime - asked > 0.3)) return;
+    if (!buffer || to.context.currentTime > latest) return;
     const node = new AudioBufferSourceNode(to.context, { buffer });
     node.connect(to);
     node.start();
