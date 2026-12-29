@@ -1,0 +1,5 @@
+# Wyrmkeep: everything may be crawled.
+User-agent: *
+Allow: /
+
+Sitemap: https://wyrmkeep.gergodrazsdik.com/sitemap.xml

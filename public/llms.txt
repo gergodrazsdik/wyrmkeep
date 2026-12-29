@@ -1,0 +1,18 @@
+# Wyrmkeep
+
+> Wyrmkeep is a free dragon placement puzzle that runs entirely in the browser, in the family of the eight queens puzzle with coloured regions. Every puzzle has exactly one solution and can be solved by logic alone, without guessing. No account, no ads, no tracking: the game, the scores and the settings stay on the player's device, and it plays offline after the first visit. In English and Hungarian.
+
+## The game
+
+- One dragon stands in every row, every column and every coloured chamber, and no two dragons touch, not even at a corner.
+- Five levels, by board size and by the hardest technique a puzzle needs: Novice, Apprentice, Adept, Sorcerer and Archmage. Boards are 7×7 to 9×9.
+- Twists change the rules of some puzzles. The game picks them, at most two at a time: Dragonfire (dragons guard their diagonals), Griffin leap (no dragons a chess knight's jump apart), Endless corridor (the edges are joined), Enchanted lanterns, Runestones and Twin portals (clues on the board), Haunted chamber (one chamber stays empty) and Creeping fog (some chamber walls are hidden). Novice and Apprentice have only the easier ones.
+- Tools: marks for empty squares, undo, Check (shows what is wrong, for free) and Hint (explains the next logical step; each hint adds 30 seconds to the time).
+- Best times per level, recent games and a day streak, kept on the device.
+- The whole game can be played from the keyboard and with a screen reader.
+
+## Links
+
+- [Play](https://wyrmkeep.gergodrazsdik.com/): the game. A new puzzle is made on the device.
+- [A new puzzle of a level](https://wyrmkeep.gergodrazsdik.com/play?level=novice): `/play?level=<novice|apprentice|adept|sorcerer|archmage>`. `/play?p=<code>` opens one exact puzzle: the code is the generator version, then the seed and the level in Crockford's base 32.
+- [Source code](https://github.com/gergodrazsdik/wyrmkeep): Svelte and TypeScript, GPL-3.0-or-later.
