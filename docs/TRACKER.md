@@ -4,18 +4,16 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0027, F-0003, Q-0002, MT-0002.
+Next free IDs: T-0028, F-0003, Q-0002, MT-0002.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-- T-0012
-- T-0015
 - T-0020
 - T-0023
-- T-0025
-- T-0026
+- T-0027
+- T-0024
 
 ## Maintainer steps
 
@@ -57,10 +55,10 @@ Done when nothing the prototype does is missing and the board has its sounds.
 - [x] T-0011 The board, the frame and a still header on screen, played by touch, mouse and keyboard. Done 2026-12-28, [#14](https://github.com/gergodrazsdik/wyrmkeep/pull/14)
 - [x] T-0014 `src/game/` and the hint sentences: moves, strokes, undo, check and hints, without a screen. Split from T-0011. Done 2026-12-28, [#13](https://github.com/gergodrazsdik/wyrmkeep/pull/13)
 - [x] F-0002 The browser tests counted 49 squares on a random first puzzle, but one with the knight's jump has 64. It failed the build of #14 on `main`. Fixed 2026-12-28 with a fixed seed, [#15](https://github.com/gergodrazsdik/wyrmkeep/pull/15)
-- [~] T-0012 `src/effects/`: the living board: fire, smoke, fog, portals, light, the wraith and moving dragons. [#16](https://github.com/gergodrazsdik/wyrmkeep/pull/16). Still to do: measure it on a real phone
-- [~] T-0015 `src/effects/`: above the board: the painted sky, castle and 3D dragon, the ivy and the moving carvings. [#17](https://github.com/gergodrazsdik/wyrmkeep/pull/17). Still to do: measure it on a real phone
+- [x] T-0012 `src/effects/`: the living board: fire, smoke, fog, portals, light, the wraith and moving dragons. [#16](https://github.com/gergodrazsdik/wyrmkeep/pull/16). Done 2026-12-29: smooth on the maintainer's phone
+- [x] T-0015 `src/effects/`: above the board: the painted sky, castle and 3D dragon, the ivy and the moving carvings. [#17](https://github.com/gergodrazsdik/wyrmkeep/pull/17). Done 2026-12-29: smooth on the maintainer's phone
 - [x] T-0013 `src/audio/`: ambient sound and sound effects, each with a volume. Done 2026-12-28, [#18](https://github.com/gergodrazsdik/wyrmkeep/pull/18). The maintainer's notes on the samples are T-0020
-- [~] T-0020 The second round of sounds, after the maintainer's notes: new effects, clashes and roars of several lengths, a hum that changes its harmony, the fire apart from the wind, and old tunes on a lute. [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23), then new crackles and landing in [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26). Still to do: the maintainer's verdict on the landing and on the fire, which is now a recording (T-0025)
+- [~] T-0020 The second round of sounds, after the maintainer's notes: new effects, clashes and roars of several lengths, a hum that changes its harmony, the fire apart from the wind, and old tunes on a lute. [#23](https://github.com/gergodrazsdik/wyrmkeep/pull/23), then new crackles and landing in [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26). Still to do: the maintainer's verdict on the landing (the fire became a recording in T-0025)
 
 ### Milestone 4: game shell
 
@@ -76,9 +74,10 @@ Done when a solved puzzle shows in best times after a reload.
 - [x] T-0021 Offline play, installing as an app, and updates between games ([ADR 0003](adr/0003-updates-between-games.md)). Done 2026-12-29, merged with [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26)
 - [x] T-0022 App icons and the link preview. Done 2026-12-29, merged with [#26](https://github.com/gergodrazsdik/wyrmkeep/pull/26)
 - [~] T-0023 A keyboard and screen reader pass over every screen, and the Hungarian texts read through once more. [#25](https://github.com/gergodrazsdik/wyrmkeep/pull/25). Still to do: hear it in a real screen reader
-- [~] T-0025 The fire as a real recording in the public domain, a master volume, and the lute stepping back when a puzzle is solved. [#27](https://github.com/gergodrazsdik/wyrmkeep/pull/27)
-- [~] T-0026 A night behind every page, raised round buttons, mute and volumes on every screen, and the author's link. [#27](https://github.com/gergodrazsdik/wyrmkeep/pull/27), with T-0025, because both change the volumes
-- [ ] T-0024 Release 1.0: the measurements on a real phone (T-0012, T-0015), what the maintainer's playtesting brings, and search engines allowed in
+- [x] T-0025 The fire as a real recording in the public domain, a master volume, and the lute stepping back when a puzzle is solved. Done 2026-12-29, [#27](https://github.com/gergodrazsdik/wyrmkeep/pull/27)
+- [x] T-0026 A night behind every page, raised round buttons, mute and volumes on every screen, and the author's link. Done 2026-12-29, [#27](https://github.com/gergodrazsdik/wyrmkeep/pull/27), with T-0025, because both change the volumes
+- [~] T-0027 The wait for the first board: a window that lights up in place of the black area, and a puzzle made ahead already on Home. [#28](https://github.com/gergodrazsdik/wyrmkeep/pull/28)
+- [ ] T-0024 Release 1.0: what the maintainer's playtesting brings, and search engines allowed in
 
 ## Questions
 

@@ -2,10 +2,12 @@
 <!-- Home: the keep at night, with the menu on a parchment in its window. -->
 <script lang="ts">
   import { savedGame } from "../../game/game.svelte";
+  import { isLevel } from "../../game/link";
   import { finalTime, liveStreak, today } from "../../game/scoring";
   import { fill } from "../../i18n/messages";
   import Sound from "../components/Sound.svelte";
   import { docs } from "../docs";
+  import { expect } from "../engine";
   import Keep from "../Keep.svelte";
   import { living } from "../living.svelte";
   import { prefs } from "../prefs.svelte";
@@ -14,7 +16,12 @@
 
   const m = $derived(prefs.m);
   const saved = savedGame(docs);
-  const streak = liveStreak(docs.scores.read().streak, today());
+  const scores = docs.scores.read();
+  const streak = liveStreak(scores.streak, today());
+
+  // The next puzzle is probably of the level played last, so it is made while the menu is up.
+  const last = saved?.puzzle.level ?? scores.recent[0]?.level ?? "novice";
+  if (isLevel(last)) expect(last);
 
   $effect(() => {
     living.loadKeep();

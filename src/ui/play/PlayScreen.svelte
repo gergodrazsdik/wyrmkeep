@@ -24,6 +24,7 @@
   import { clockTime } from "../time";
   import Board from "./Board.svelte";
   import type { Casting } from "./casting";
+  import CastingWindow from "./Casting.svelte";
   import Coach from "./Coach.svelte";
   import Paused from "./Paused.svelte";
   import Rules from "./Rules.svelte";
@@ -201,7 +202,7 @@
               }}
             />{/key}
         {:else}
-          <div class="empty"></div>
+          <CastingWindow moving={prefs.effects && casting?.failed !== true} />
         {/if}
       </Keep>
     </div>
@@ -292,11 +293,6 @@
     width: 100%;
     max-width: 39rem;
     margin: 0 auto;
-  }
-
-  .empty {
-    aspect-ratio: 1;
-    background: var(--lead);
   }
 
   .book {

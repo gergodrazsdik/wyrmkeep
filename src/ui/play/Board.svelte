@@ -267,6 +267,13 @@
   .stage {
     position: relative;
     aspect-ratio: 1;
+    animation: appear 0.35s ease-out;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
   }
 
   .busy {
@@ -384,6 +391,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .stage {
+      animation: none;
+    }
+
     .busy {
       transition: none;
     }

@@ -18,3 +18,8 @@ export function makeAhead(level: Level): void {
   ahead = { level, seed: randomSeed() };
   engine.makeAhead(ahead.level, ahead.seed);
 }
+
+/** Starts on one of this level unless there is one already, on a screen that a game is started from. */
+export function expect(level: Level): void {
+  if (ahead?.level !== level) makeAhead(level);
+}
