@@ -36,9 +36,12 @@ const HUM_AHEAD = 3;
 const CALL_GAIN = 2;
 const HUM_UNDER_CALL = 0.5;
 const CALL_LASTS = 4;
-/** The crackle against its recording, and the lute against its strings, so that the night is heard beside them. */
-const FIRE_GAIN = 0.52;
-const LUTE_GAIN = 0.56;
+/**
+ * The crackle against its recording, and the lute against its strings, so that music, night and fire are
+ * in balance with their sliders at the same place.
+ */
+const FIRE_GAIN = 0.255;
+const LUTE_GAIN = 0.36;
 /** The lute steps back when a puzzle is solved, for this many seconds. */
 const LUTE_UNDER_CHOIR = 0.08;
 const CHOIR = 4.2;
