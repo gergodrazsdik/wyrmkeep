@@ -46,7 +46,8 @@
   h1 {
     flex: 1;
     margin: 0;
-    font: 700 2.4rem/1 var(--title);
+    /* The longest title, Játékszabály, still fits at 320 px. */
+    font: 700 min(2.4rem, 10.5vw) / 1 var(--title);
     text-shadow: 0 2px 6px #0d0a2e;
   }
 

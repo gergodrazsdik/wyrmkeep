@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0004, Q-0002, MT-0002.
+Next free IDs: T-0029, F-0005, Q-0002, MT-0002.
 
 ## Now
 
@@ -76,6 +76,7 @@ Done when a solved puzzle shows in best times after a reload.
 - [x] T-0027 The wait for the first board: a window that lights up in place of the black area, and a puzzle made ahead already on Home. Done 2026-12-29, [#28](https://github.com/gergodrazsdik/wyrmkeep/pull/28)
 - [x] F-0003 The sound button made the game's parchments wider than a narrow phone. Fixed 2026-12-29, with a test at 320 px, [#28](https://github.com/gergodrazsdik/wyrmkeep/pull/28)
 - [x] T-0028 Findings from playtesting: a smaller cross, a longer roar when a dragon is placed, 30 seconds for a hint, and arrow keys that work from the start. Done 2026-12-29, [#29](https://github.com/gergodrazsdik/wyrmkeep/pull/29)
+- [x] F-0004 On a phone, the picture in How to play squeezed the text beside it into a narrow column. Fixed 2026-12-29: it goes under the text, [#30](https://github.com/gergodrazsdik/wyrmkeep/pull/30)
 - [ ] T-0024 Release 1.0: what the maintainer's playtesting brings, and search engines allowed in
 
 ## Questions
