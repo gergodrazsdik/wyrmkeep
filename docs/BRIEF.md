@@ -60,7 +60,7 @@ A board can be a row larger than its level's when a twist needs the room.
 - Our own silhouettes replace the ones from game-icons.net. The maintainer approves the new dragon before it replaces the current one.
 - Ambient sound and sound effects are part of version 1.0. The maintainer hears samples before they go in.
 - Code is copied from Sixes, not shared through a package.
-- The score is the solving time plus one minute per hint, with best times per level and a day streak, as in Sixes.
+- The score is the solving time plus 30 seconds per hint, with best times per level and a day streak.
 - The address is `wyrmkeep.gergodrazsdik.com`.
 
 Not in version 1.0: accounts, a shared leaderboard, a daily puzzle, app stores, analytics, and choosing twists by hand.

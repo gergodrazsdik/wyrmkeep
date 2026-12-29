@@ -199,3 +199,20 @@ test("the board is a grid that says what a key did", async ({ page }) => {
   await page.keyboard.press("x");
   await expect(page.getByRole("status").filter({ hasText: /^A1, .*ruled out$/ })).toHaveCount(1);
 });
+
+test("the arrow keys find the board by themselves", async ({ page }) => {
+  await open(page);
+  const cells = page.getByRole("gridcell");
+  await page.keyboard.press("ArrowDown");
+  await expect(cells.first()).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(cells.nth(1)).toBeFocused();
+  // From a button too, back to the same square, but not from the volumes.
+  await page.getByRole("button", { name: "Restart" }).click();
+  await page.keyboard.press("ArrowLeft");
+  await expect(cells.nth(1)).toBeFocused();
+  await page.getByRole("button", { name: "Sound", exact: true }).click();
+  await page.getByLabel("Music").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByLabel("Music")).toBeFocused();
+});

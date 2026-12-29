@@ -194,9 +194,17 @@
     }
     event.preventDefault();
   }
+
+  /** An arrow brings the focus to the board from anywhere that has no use for it. */
+  function arrow(event: KeyboardEvent) {
+    if (!event.key.startsWith("Arrow") || event.ctrlKey || event.metaKey || event.altKey || busy) return;
+    if (event.target instanceof Element && event.target.closest("[data-square], input, [popover]")) return;
+    board?.querySelector<HTMLElement>("[data-square][tabindex='0']")?.focus();
+    event.preventDefault();
+  }
 </script>
 
-<svelte:window onpointermove={move} onpointerup={up} onpointercancel={up} />
+<svelte:window onkeydown={arrow} onpointermove={move} onpointerup={up} onpointercancel={up} />
 
 <div class={["stage", { busy }]} bind:clientWidth={width}>
   <canvas bind:this={canvas} aria-hidden="true"></canvas>

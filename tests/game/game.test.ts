@@ -43,7 +43,7 @@ describe("saving", () => {
     const saved = savedGame(docs);
     expect(saved?.puzzle).toEqual(puzzle);
     const resumed = new Game(puzzle, docs, saved, options);
-    expect(resumed.time).toBe(42 + 120);
+    expect(resumed.time).toBe(42 + 60);
     expect(resumed.play.position).toEqual(game.play.position);
     resumed.play.undo();
     expect(resumed.play.position).toEqual({ dragons: [], marks: [wrong] });
