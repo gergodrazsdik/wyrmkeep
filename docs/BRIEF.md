@@ -32,7 +32,7 @@ Wyrmkeep is a generated, no-guess puzzle in the family of the eight queens probl
 | Haunted chamber | There is one chamber too many, and one stays empty |
 | Creeping fog | Fog hides which chamber a square belongs to |
 
-Novice draws from Dragonfire, the lanterns, the runestones and the portals; Apprentice adds the Griffin leap; the other levels draw from all of them.
+Novice draws from the lanterns and the runestones; Apprentice adds Dragonfire, the portals and the Griffin leap; the other levels draw from all of them.
 
 A board can be a row larger than its level's when a twist needs the room.
 

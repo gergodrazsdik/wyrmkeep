@@ -20,11 +20,12 @@ export const TWIST_KIND: Record<Twist, TwistKind> = {
 };
 
 /**
- * The twists of the two easiest levels: the ones that are easy to see on the board. A joined edge, a
- * spare chamber and walls in the fog have to be kept in mind, so they wait for Adept.
+ * The twists of the two easiest levels. Novice has clues that say something about the squares near them;
+ * Apprentice adds what reaches across the board. A joined edge, a spare chamber and walls in the fog have
+ * to be kept in mind, so they wait for Adept.
  */
-const EASIEST = ["fire", "lanterns", "runes", "portals"] as const satisfies readonly Twist[];
-const EASIER = [...EASIEST, "leap"] as const satisfies readonly Twist[];
+const EASIEST = ["lanterns", "runes"] as const satisfies readonly Twist[];
+const EASIER = [...EASIEST, "fire", "portals", "leap"] as const satisfies readonly Twist[];
 
 /** What each level draws its twists from. As with TWISTS, the order matters. */
 export const LEVEL_TWISTS: Readonly<Record<Level, readonly Twist[]>> = {
