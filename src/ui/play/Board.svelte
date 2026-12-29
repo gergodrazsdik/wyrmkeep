@@ -1,5 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The squares on the glass. One tab stop: the arrow keys move between them. -->
+<script module lang="ts">
+  /** Games whose twists have been shown. The board comes and goes with a pause. */
+  const greeted = new WeakSet<Play>();
+</script>
+
 <script lang="ts">
   import cross from "../../assets/marks/cross.webp";
   import dot from "../../assets/marks/dot.webp";
@@ -12,6 +17,7 @@
   import type { Play } from "../../game/play.svelte";
   import type { Catalogue } from "../../i18n/messages";
   import ClueArt from "./ClueArt.svelte";
+  import { EMBLEMS } from "../emblems";
   import { GLASS } from "./colours";
   import { untrack } from "svelte";
   import { cluesOf, inFog, squareLabel } from "./labels";
@@ -111,11 +117,21 @@
     if (alive) {
       alive.show(view, alive === told ? changes : undefined);
       if (unveil) alive.unveil();
+      untrack(greet);
       unveil = false;
       told = alive;
     }
     before = position;
   });
+
+  /** At the start of a game, its twists show their emblems. */
+  function greet() {
+    if (greeted.has(play)) return;
+    greeted.add(play);
+    const { dragons, marks } = play.position;
+    if (play.history.length + play.hints + dragons.length + marks.length > 0) return;
+    alive?.greet(play.puzzle.twists.map((twist) => EMBLEMS[twist]));
+  }
 
   function squareAt(event: PointerEvent): number | undefined {
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-square]");

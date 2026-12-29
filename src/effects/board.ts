@@ -7,6 +7,7 @@ import wraithPicture from "../assets/carving/wraith.webp";
 import type { Changes } from "../game/changes";
 import { cast, drawDragon, type Casting } from "./dragon";
 import { Fog } from "./fog";
+import { castSeal, drawSeal, GONE, LEAVING, type Emblem, type Seal } from "./emblem";
 import { drawBeam } from "./light";
 import { context } from "./noise";
 import { Pace } from "./pace";
@@ -59,6 +60,18 @@ interface Dragon {
   hop: number;
 }
 
+/** A twist's emblem that greets the player. */
+interface Greeting {
+  emblem: Emblem;
+  seal: Seal | undefined;
+  /** Seconds since it popped up; negative while it waits. */
+  age: number;
+  /** Where its middle is, as a share of the glass's width. */
+  across: number;
+  /** The smoke it leaves in is out. */
+  puffed: boolean;
+}
+
 /** Something that goes on for a while: `during` gets how far it is, from 0 to 1, and the frame's length. */
 interface Job {
   /** Seconds since it began; negative while it waits. */
@@ -72,6 +85,8 @@ interface Job {
 const CALM_FRAME = 1 / 32;
 /** A dragon that was there before the effects were. */
 const SETTLED = 9;
+/** An emblem comes out of smoke that is already there. */
+const SMOKE_FIRST = 0.14;
 const PARTICLES = 950;
 const PARTICLES_ON_A_PHONE = 520;
 
@@ -91,6 +106,7 @@ export class BoardEffects {
   #view: BoardView = { dragons: [], clashing: new Set(), beckoning: [], wraith: undefined, solved: false };
   #dragons = new Map<number, Dragon>();
   #jobs: Job[] = [];
+  #greetings: Greeting[] = [];
   #particles = new Particles(0, 1);
   #fog: Fog;
   #wraith = new Image();
@@ -140,6 +156,7 @@ export class BoardEffects {
     this.#particles.limit = (window.innerWidth < 600 ? PARTICLES_ON_A_PHONE : PARTICLES) * pace.quality;
     this.#fog.resize(this.#side, this.#ratio);
     this.#casting = cast(this.#side, this.#ratio);
+    for (const greeting of this.#greetings) greeting.seal = undefined;
     // Resizing cleared the canvases.
     this.#paint(0);
     this.#wake();
@@ -166,6 +183,7 @@ export class BoardEffects {
     }
     for (const dragon of this.#dragons.values()) dragon.clashing = view.clashing.has(dragon.cell);
     if (changes) {
+      this.#hurry();
       // A hint can rule out many squares at once.
       if (changes.marked.length < 9) for (const cell of changes.marked) this.#scratch(cell);
       if (changes.solved) this.#celebrate(changes.landed.at(-1) ?? view.dragons[0] ?? 0);
@@ -191,6 +209,55 @@ export class BoardEffects {
       }
     }
     this.#wake();
+  }
+
+  /** The twists' emblems pop up in smoke in the middle, stay a moment, then spin away in more smoke. */
+  greet(emblems: readonly Emblem[]): void {
+    this.#greetings = emblems.map((emblem, i) => ({
+      emblem,
+      seal: undefined,
+      age: -0.45 - i * 0.22,
+      across: 0.5 + (i - (emblems.length - 1) / 2) * 0.42,
+      puffed: false,
+    }));
+    this.#dimTo = emblems.length > 0 ? 0.4 : 0;
+    this.#wake();
+  }
+
+  /** The player has begun: the emblems leave at once. */
+  #hurry(): void {
+    if (this.#greetings.length === 0) return;
+    for (const greeting of this.#greetings) {
+      // One that hasn't come yet doesn't.
+      greeting.puffed ||= greeting.age < 0;
+      greeting.age = greeting.age < 0 ? GONE : Math.max(greeting.age, LEAVING);
+    }
+    this.#dimTo = 0;
+  }
+
+  /** The width of an emblem's seal. */
+  get #sealSize(): number {
+    return this.#width * (this.#greetings.length > 1 ? 0.34 : 0.4);
+  }
+
+  /** A burst of smoke and embers around an emblem. */
+  #puff(greeting: Greeting, count: number): void {
+    const { ash, dark, pale } = sprites();
+    const radius = this.#sealSize / 2;
+    const x = this.#margin + greeting.across * this.#width;
+    const y = this.#margin + this.#width / 2;
+    for (let i = 0; i < count; i++) {
+      const angle = between(0, TURN);
+      const [c, s] = [Math.cos(angle), Math.sin(angle)];
+      const speed = radius * between(0.4, 2.2);
+      const from = radius * between(0, 0.8);
+      this.#particles.smoke(x + c * from, y + s * from, c * speed, s * speed, radius * 1.05, {
+        life: 1.35,
+        alpha: 1,
+        puffs: i % 3 === 0 ? pale : i % 3 === 1 ? ash : dark,
+      });
+      if (i % 2) this.#particles.ember(x + c * radius, y + s * radius, c * speed, s * speed, 1.2);
+    }
   }
 
   stop(): void {
@@ -446,6 +513,7 @@ export class BoardEffects {
   #isBusy(): boolean {
     return (
       this.#jobs.length > 0 ||
+      this.#greetings.length > 0 ||
       this.#flash > 0.02 ||
       Math.abs(this.#dim - this.#dimTo) > 0.01 ||
       this.#particles.count > 60 ||
@@ -474,9 +542,27 @@ export class BoardEffects {
       if (job.time >= job.length) job.after?.();
     }
     this.#jobs = this.#jobs.filter((job) => job.time < job.length);
+    this.#attend(dt);
     for (const dragon of this.#dragons.values()) this.#stir(dragon, dt);
     this.#drift(dt);
     this.#particles.step(dt);
+  }
+
+  /** The emblems' smoke, when they come and when they are about to be gone. */
+  #attend(dt: number): void {
+    if (this.#greetings.length === 0) return;
+    for (const greeting of this.#greetings) {
+      const waiting = greeting.age < -SMOKE_FIRST;
+      greeting.age += dt;
+      if (waiting && greeting.age >= -SMOKE_FIRST) this.#puff(greeting, 44);
+      if (greeting.age > LEAVING) this.#dimTo = 0;
+      if (!greeting.puffed && greeting.age > LEAVING + (GONE - LEAVING) * 0.45) {
+        greeting.puffed = true;
+        this.#puff(greeting, 52);
+      }
+    }
+    // The size depends on how many there are, so they go together.
+    if (this.#greetings.every(({ age }) => age >= GONE)) this.#greetings = [];
   }
 
   /** A dragon's wings, its heat, and its smoke or the flames around it. */
@@ -579,6 +665,12 @@ export class BoardEffects {
       drawWraith(g, this.#wraith, [inside(x), inside(y)], [side, across, this.#ratio], this.#haunting, this.#time);
     }
     if (this.#casting) for (const dragon of this.#dragons.values()) this.#drawDragon(g, this.#casting, dragon);
+    for (const greeting of this.#greetings) {
+      if (greeting.age < 0 || greeting.age >= GONE) continue;
+      greeting.seal ??= castSeal(greeting.emblem, this.#sealSize, this.#ratio);
+      const y = margin + width * (0.5 + Math.sin(this.#time * 2.2 + greeting.across * 5) * 0.006);
+      drawSeal(g, greeting.seal, margin + greeting.across * width, y, greeting.age);
+    }
     this.#particles.draw(g, this.#ratio);
     if (this.#flash > 0.01) {
       const middle = margin + width / 2;
