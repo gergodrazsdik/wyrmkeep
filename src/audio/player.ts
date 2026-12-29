@@ -24,7 +24,7 @@ type Channel = Exclude<keyof Volumes, "master">;
 const CHANNELS = ["effects", "music", "ambience", "fire"] as const satisfies readonly Channel[];
 
 /** Seconds between far calls, and between the hum's harmonies: at least, and up to this many more. */
-const CALL = [25, 45] as const;
+const CALL = [18, 27] as const;
 const HARMONY = [10, 5] as const;
 /** Seconds between changes of the wind's strength. Half the time it is so weak that a gust passes almost unheard. */
 const GUST = [10, 12] as const;
@@ -32,6 +32,12 @@ const CALM_AIR = 0.3;
 /** The hum steps back while the lute plays, and gets there this many seconds before it. */
 const HUM_UNDER_TUNE = 0.3;
 const HUM_AHEAD = 3;
+/** A far call is this much louder than its file, to be heard over the fire, and the hum steps back for it. */
+const CALL_GAIN = 2;
+const HUM_UNDER_CALL = 0.5;
+const CALL_LASTS = 4;
+/** The crackle, against its recording. */
+const FIRE_GAIN = 0.81;
 /** The lute steps back when a puzzle is solved, for this many seconds. */
 const LUTE_UNDER_CHOIR = 0.08;
 const CHOIR = 4.2;
@@ -43,6 +49,9 @@ const REPEAT = 0.07;
 /** Loudness as the ear hears it: halfway on the slider sounds about half as loud. */
 const gainOf = (volume: number) => volume ** 2;
 const pickOf = (all: readonly string[]) => all[Math.floor(Math.random() * all.length)];
+
+/** Where a far call comes from: -1 is all the way left, 1 all the way right, and never straight ahead. */
+export const directionOf = (random: () => number): number => (random() < 0.5 ? -1 : 1) * (0.3 + random() * 0.65);
 
 /** Everything that exists once sound is allowed. */
 interface Stage {
@@ -156,8 +165,10 @@ export class Player {
     if (channel === "effects") {
       for (const versions of Object.values(EFFECTS)) for (const source of versions) void this.#load(source);
     } else if (channel === "fire") {
+      const crackle = new GainNode(to.context, { gain: FIRE_GAIN });
+      crackle.connect(to);
       void this.#load(FIRE).then((fire) => {
-        if (fire) burn(to, fire, () => this.#audible("fire"));
+        if (fire) burn(crackle, fire, () => this.#audible("fire"));
       });
     } else if (channel === "ambience") {
       const gusts = new GainNode(to.context, { gain: CALM_AIR });
@@ -170,10 +181,20 @@ export class Player {
           2.5,
         );
       });
-      this.#hum(to);
+      const under = new GainNode(to.context);
+      under.connect(to);
+      this.#hum(under);
+      const calls = new GainNode(to.context, { gain: CALL_GAIN });
+      calls.connect(to);
       this.#every(CALL, () => {
         const source = pickOf(CALLS);
-        if (source && this.#audible("ambience")) void this.#start(source, to);
+        if (!source || !this.#audible("ambience")) return;
+        const from = new StereoPannerNode(to.context, { pan: directionOf(Math.random) });
+        from.connect(calls);
+        void this.#start(source, from);
+        const now = to.context.currentTime;
+        under.gain.setTargetAtTime(HUM_UNDER_CALL, now, 0.3);
+        under.gain.setTargetAtTime(1, now + CALL_LASTS, 1);
       });
     } else {
       this.#playTune(to, Math.floor(Math.random() * TUNES.length), FIRST_TUNE);
@@ -252,7 +273,7 @@ export class Player {
   }
 
   /** Plays once. An effect that was `asked` for long ago, while it loaded, comes too late. */
-  async #start(source: string, to: GainNode, asked?: number): Promise<void> {
+  async #start(source: string, to: AudioNode, asked?: number): Promise<void> {
     const buffer = await this.#load(source);
     if (!buffer || (asked !== undefined && to.context.currentTime - asked > 0.3)) return;
     const node = new AudioBufferSourceNode(to.context, { buffer });
