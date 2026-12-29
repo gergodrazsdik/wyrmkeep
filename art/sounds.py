@@ -209,14 +209,14 @@ def unmark() -> np.ndarray:
 
 
 def land() -> np.ndarray:
-    """A dragon takes its square: one hit on a great drum, and a roar."""
+    """A dragon takes its square: one hit on a great drum, and a long roar."""
     t = seconds(0.9)
     skin = np.sin(2 * np.pi * np.cumsum(56 + 58 * np.exp(-t * 30)) / RATE) * np.exp(-t * 5.5)
     skin += 0.35 * np.sin(2 * np.pi * np.cumsum(98 + 60 * np.exp(-t * 34)) / RATE) * np.exp(-t * 11)
     stick = lowpass(rng.standard_normal(len(t)), 1100) * np.exp(-t * 75)
     drum = (skin + 0.8 * stick) * np.clip(t / 0.002, 0, 1)
-    cry = roar(1.0, [(0, 72), (0.3, 112), (0.6, 100), (1, 60)]) * swell(seconds(1.0), 0.13, 0.22, 0.62)
-    return hall(mix(1.2, (0, drum), (0.12, cry * 0.85)), 1.4, 0.26)
+    cry = roar(1.9, [(0, 72), (0.2, 112), (0.55, 104), (1, 56)]) * swell(seconds(1.9), 0.14, 0.7, 1.0)
+    return hall(mix(2.1, (0, drum), (0.12, cry * 0.85)), 1.4, 0.26)
 
 
 def leave() -> np.ndarray:

@@ -249,7 +249,7 @@
             {:else if cell === hauntedSquare && !alive}
               <img class="wraith" src={wraith} alt="" />
             {:else if content === "mark"}
-              <img src={cross} alt="" />
+              <img class="cross" src={cross} alt="" />
             {:else if !play.isBlocked(cell) && play.guarded.has(cell) && (dots || play.hint)}
               <img class={{ aside: clue }} src={dot} alt="" />
             {/if}
@@ -364,6 +364,10 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
+  }
+
+  .cross {
+    transform: scale(0.9);
   }
 
   /* On a portal the dot moves to the corner. */
