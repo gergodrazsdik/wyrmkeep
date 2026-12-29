@@ -10,7 +10,7 @@ Wyrmkeep is a generated, no-guess puzzle in the family of the eight queens probl
 
 - One dragon in every row, every column and every chamber, and no two dragons touching, not even at a corner.
 - Every puzzle has exactly one solution and can be solved by logic alone. It is graded by the hardest technique it needs.
-- The player picks only the level. Twists come at random, at most two in a puzzle, and the generator makes sure that they and the chambers work together. They are there for variety, not to make a puzzle harder.
+- The player picks only the level. Twists come at random, at most two in a puzzle, and the generator makes sure that they and the chambers work together. The two easiest levels draw only the twists that are easy to see. They are there for variety, not to make a puzzle harder.
 - Chambers run from a single square to most of the board. Some are ready-made shapes, such as a crown or a key.
 
 | Level | Board | Hardest reasoning |
@@ -31,6 +31,8 @@ Wyrmkeep is a generated, no-guess puzzle in the family of the eight queens probl
 | Twin portals | Two portals with the same number both hold a dragon, or neither does |
 | Haunted chamber | There is one chamber too many, and one stays empty |
 | Creeping fog | Fog hides which chamber a square belongs to |
+
+Novice draws from the lanterns and the runestones; Apprentice adds Dragonfire, the portals and the Griffin leap; the other levels draw from all of them.
 
 A board can be a row larger than its level's when a twist needs the room.
 

@@ -47,7 +47,7 @@
   const play = $derived(game?.play);
   const busy = $derived(casting !== undefined && !casting.failed);
   const ready = $derived(play !== undefined && !busy && !paused);
-  const link = $derived(play ? puzzleLink(play.puzzle.level, play.puzzle.seed) : "/");
+  const link = $derived(play ? puzzleLink(play.puzzle.level, play.puzzle.seed, play.puzzle.version) : "/");
   const time = $derived(clockTime(game?.time ?? 0));
 
   function begin(next: Game) {
@@ -56,7 +56,7 @@
     casting = undefined;
     const { puzzle } = next.play;
     level = puzzle.level;
-    router.amend(puzzleLink(level, puzzle.seed));
+    router.amend(puzzleLink(level, puzzle.seed, puzzle.version));
     makeAhead(level);
   }
 
@@ -83,11 +83,13 @@
     const asked = readLink(route.params);
     game?.save();
     paused = false;
-    stale = asked.kind === "other-version";
+    // A game that was begun before the generator changed goes on.
+    const named = asked.kind === "puzzle" || asked.kind === "other-version";
+    const saved = asked.kind === "level" ? undefined : savedGame(docs, named ? asked : undefined);
+    stale = asked.kind === "other-version" && !saved;
     if (asked.kind !== "none") ({ level } = asked);
     if (stale) game = undefined;
     if (stale) return;
-    const saved = asked.kind === "level" ? undefined : savedGame(docs, asked.kind === "puzzle" ? asked : undefined);
     if (saved) begin(new Game(saved.puzzle, docs, saved));
     else if (asked.kind === "none") router.go("/", { replace: true, sheet: "new" });
     else void cast(asked.kind === "puzzle" ? asked.seed : newSeed(level));

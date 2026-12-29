@@ -94,11 +94,13 @@ export class Game {
 /** The saved game, if there is one and it makes sense. With `want`, only if it is that puzzle. */
 export function savedGame(
   docs: Documents,
-  want?: { readonly level: Level; readonly seed: number },
+  want?: { readonly level: Level; readonly seed: number; readonly version?: number },
 ): Restored | undefined {
   const saved = docs.game.read();
   const game = saved ? restore(saved) : undefined;
   if (!game || !want) return game;
   const { level, seed, version } = game.puzzle;
-  return level === want.level && seed === want.seed && version === GENERATOR_VERSION ? game : undefined;
+  return level === want.level && seed === want.seed && version === (want.version ?? GENERATOR_VERSION)
+    ? game
+    : undefined;
 }

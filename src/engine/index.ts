@@ -10,6 +10,7 @@ export {
   boardSize,
   clashing,
   LEVEL_RULE,
+  LEVEL_TWISTS,
   LEVELS,
   TECHNIQUE_TIER,
   TWISTS,

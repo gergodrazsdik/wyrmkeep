@@ -97,7 +97,8 @@ const en = {
   "help.keys":
     "Keys: the arrows move between squares, X rules one out, D places a dragon, Z undoes, H gives a hint, P pauses.",
   "help.twists": "Twists",
-  "help.twistsText": "A keep can have one or two of these. Its rules are always listed beside the board.",
+  "help.twistsText":
+    "A keep can have one or two of these. The trickier ones wait for the higher levels. Its rules are always listed beside the board.",
 
   "level.novice": "Novice",
   "level.apprentice": "Apprentice",
@@ -367,7 +368,8 @@ const hu: Catalogue = {
   "help.keys":
     "Billentyűk: a nyilak lépnek a mezők között, az X kizár egy mezőt, a D sárkányt tesz rá, a Z visszavon, a H tippet ad, a P szünetet tart.",
   "help.twists": "Különlegességek",
-  "help.twistsText": "Egy várban ezekből egy vagy kettő lehet. A szabályai mindig ott vannak a tábla mellett.",
+  "help.twistsText":
+    "Egy várban ezekből egy vagy kettő lehet. A trükkösebbek a magasabb szinteken várnak. A szabályai mindig ott vannak a tábla mellett.",
 
   "level.novice": "Újonc",
   "level.apprentice": "Inas",

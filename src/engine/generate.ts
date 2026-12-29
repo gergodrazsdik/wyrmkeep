@@ -5,13 +5,13 @@
 import { attempt } from "./attempt";
 import type { Puzzle } from "./puzzle";
 import { mulberry32, shuffle, type Random } from "./random";
-import { clashing, TWISTS, type Level, type Twist } from "./rules";
+import { clashing, LEVEL_TWISTS, type Level, type Twist } from "./rules";
 
 /**
  * The generator's version. Raise it, on purpose, with any change that makes a level and seed give a
  * different puzzle, and record the seed list again (`just record-seeds`). Share links carry it.
  */
-export const GENERATOR_VERSION = 1;
+export const GENERATOR_VERSION = 2;
 
 /** Seeds are whole numbers from 0 to this. */
 export const MAX_SEED = 0xffff_ffff;
@@ -39,7 +39,7 @@ function drawTwists(level: Level, random: Random): Twist[] {
   const roll = random();
   const count = roll < none ? 0 : roll > 1 - two ? 2 : 1;
   for (;;) {
-    const twists = shuffle([...TWISTS], random).slice(0, count);
+    const twists = shuffle([...LEVEL_TWISTS[level]], random).slice(0, count);
     if (!clashing(twists)) return twists;
   }
 }
