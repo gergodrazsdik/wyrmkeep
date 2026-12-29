@@ -4,6 +4,7 @@
   import { untrack } from "svelte";
   import BestTimes from "./BestTimes.svelte";
   import { focusView, nameTab } from "./focus";
+  import Night from "./Night.svelte";
   import Home from "./home/Home.svelte";
   import PlayScreen from "./play/PlayScreen.svelte";
   import { offline } from "./offline.svelte";
@@ -34,7 +35,7 @@
       });
   });
   $effect(() => {
-    player.volumes = prefs.volumes;
+    player.volumes = { ...prefs.volumes, master: prefs.silent ? 0 : prefs.volumes.master };
   });
 
   const wake = () => {
@@ -51,6 +52,7 @@
   }}
 />
 
+<Night moving={prefs.effects} />
 {#if route.sheet === "new"}
   <NewGame />
 {:else if route.sheet === "settings"}

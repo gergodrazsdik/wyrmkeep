@@ -13,6 +13,7 @@
   import { levelLink, puzzleLink, readLink } from "../../game/link";
   import { fill } from "../../i18n/messages";
   import Icon from "../components/Icon.svelte";
+  import Sound from "../components/Sound.svelte";
   import { docs } from "../docs";
   import { engine, makeAhead, newSeed } from "../engine";
   import Keep from "../Keep.svelte";
@@ -212,6 +213,7 @@
         <a class="round" href="/" aria-label={m["nav.home"]}><Icon name="home" /></a>
         <b>{m[`level.${level}`]}</b>
         <span class="time" role="timer" aria-label={m["play.time"]}>{time}</span>
+        <Sound />
         <button
           class="round"
           aria-label={m["play.pause"]}

@@ -11,6 +11,8 @@ It should look made, not drawn: stone, wood, smoke and light with depth, and nev
 ## Rules the look follows
 
 - **The frame** is weathered, carved oak: castle towers, coiled dragons, shields, a stone base, ivy and moss. Some parts move a little. Row and column letters are cut into the wood.
+- **The night** is behind every page and stays while the page scrolls: stars, the moon, hills, a keep, pines, and fog that drifts between them.
+- **Round buttons are wax seals** in a gold rim, like the seals of the levels and the twists. They go down when pressed.
 - **The glass** has bright, clearly different colours with light and dark variation inside each tile. Chambers are told apart by their dark lead walls too, never by colour alone. Ready-made shapes have a gold edge.
 - **Marks look carved** into the stone, the crosses and the dots alike, and they stay after the solve.
 - **The dragon** has a soft, diffused glow and a blurred shadow.
@@ -22,6 +24,7 @@ It should look made, not drawn: stone, wood, smoke and light with depth, and nev
 
 - **Home, the game and a pause share the keep.** The window holds the board, or a parchment with a menu in its place. A pause hides the board.
 - **New game and Settings are pages of the book:** a title on the night with the way back, and parchment under it. They lie over the screen they were opened from.
+- **Every screen has the sound button.** It opens a small parchment with mute, the master volume and the volume of each kind of sound.
 - **A press on a level starts it.** Nothing else needs choosing.
 
 ## Tokens
@@ -30,7 +33,7 @@ Defined as CSS custom properties in `src/styles/tokens.css`. There is one theme.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--night`, `--deep` | `#2b1640`, `#1b0d2b` | page background, top to bottom |
+| `--night`, `--deep` | `#2b1640`, `#1b0d2b` | behind the night, and dark areas |
 | `--stone`, `--stone-lit` | `#6d5f80`, `#9789aa` | castle stone |
 | `--lead` | `#1a0f24` | walls between chambers |
 | `--page`, `--page-2` | `#f0dfb6`, `#e3cd99` | parchment |

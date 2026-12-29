@@ -2,13 +2,15 @@
 // Plays the sounds. Browsers allow sound only after the player has done something, so nothing is
 // loaded or played before the first press or key. A sound that can't be loaded stays silent.
 
-import { crackle } from "./crackles";
+import { burn } from "./fire";
 import { Music, nextTune } from "./music";
-import { CALLS, EFFECTS, HUMS, LOOP_START, WIND, type Effect, type Loop } from "./sounds";
+import { CALLS, EFFECTS, FIRE, HUMS, LOOP_START, WIND, type Effect, type Loop } from "./sounds";
 import { TUNES } from "./tunes";
 
 /** How loud each kind of sound is, from 0 to 1. */
 export interface Volumes {
+  /** Over all the others. */
+  master: number;
   /** What the board does. */
   effects: number;
   /** The lute. */
@@ -18,7 +20,7 @@ export interface Volumes {
   /** The torches on the wall. */
   fire: number;
 }
-type Channel = keyof Volumes;
+type Channel = Exclude<keyof Volumes, "master">;
 const CHANNELS = ["effects", "music", "ambience", "fire"] as const satisfies readonly Channel[];
 
 /** Seconds between far calls, and between the hum's harmonies: at least, and up to this many more. */
@@ -29,6 +31,9 @@ const GUST = [4, 8] as const;
 /** The hum steps back while the lute plays, and gets there this many seconds before it. */
 const HUM_UNDER_TUNE = 0.3;
 const HUM_AHEAD = 3;
+/** The lute steps back when a puzzle is solved, for this many seconds. */
+const LUTE_UNDER_CHOIR = 0.08;
+const CHOIR = 4.2;
 /** Seconds before the first tune. */
 const FIRST_TUNE = 12;
 /** The same effect again sooner than this, in seconds, is left out: a fast stroke over many squares. */
@@ -41,6 +46,9 @@ const pickOf = (all: readonly string[]) => all[Math.floor(Math.random() * all.le
 /** Everything that exists once sound is allowed. */
 interface Stage {
   context: AudioContext;
+  master: GainNode;
+  /** Between the lute and its channel, to turn it down for a while. */
+  lute: GainNode;
   channels: Record<Channel, GainNode>;
 }
 
@@ -79,21 +87,22 @@ export class Player {
       attack: 0.002,
       release: 0.2,
     });
-    limiter.connect(context.destination);
+    const master = new GainNode(context, { gain: gainOf(this.#volumes.master) });
+    limiter.connect(master).connect(context.destination);
     const channel = (gain: number) => {
       const node = new GainNode(context, { gain });
       node.connect(limiter);
       return node;
     };
-    this.#stage = {
-      context,
-      channels: {
-        effects: channel(gainOf(this.#volumes.effects)),
-        music: channel(0),
-        ambience: channel(0),
-        fire: channel(0),
-      },
+    const channels = {
+      effects: channel(gainOf(this.#volumes.effects)),
+      music: channel(0),
+      ambience: channel(0),
+      fire: channel(0),
     };
+    const lute = new GainNode(context);
+    lute.connect(channels.music);
+    this.#stage = { context, master, lute, channels };
     this.#follow(this.#stage);
   }
 
@@ -103,8 +112,8 @@ export class Player {
   }
 
   play(effect: Effect): void {
-    if (!this.#stage || this.#volumes.effects === 0) return;
-    const { context, channels } = this.#stage;
+    if (!this.#stage || this.#volumes.master * this.#volumes.effects === 0) return;
+    const { context, channels, lute } = this.#stage;
     if (context.state !== "running") return;
     const asked = context.currentTime;
     if (asked - (this.#played.get(effect) ?? -1) < REPEAT) return;
@@ -114,6 +123,12 @@ export class Player {
     this.#turns.set(effect, turn + 1);
     const source = versions[turn % versions.length];
     if (source) void this.#start(source, channels.effects, asked);
+    if (effect === "solved") {
+      // The choir and the bells are in no tune's key.
+      lute.gain.cancelScheduledValues(asked);
+      lute.gain.setTargetAtTime(LUTE_UNDER_CHOIR, asked, 0.15);
+      lute.gain.setTargetAtTime(1, asked + CHOIR, 1);
+    }
   }
 
   /** Silent while the page is out of view. */
@@ -123,14 +138,16 @@ export class Player {
   }
 
   /** Sets every channel's volume, and begins a channel the first time it can be heard. */
-  #follow({ context, channels }: Stage): void {
+  #follow({ context, master, lute, channels }: Stage): void {
+    const all = this.#volumes.master;
+    master.gain.setTargetAtTime(gainOf(all), context.currentTime, 0.05);
     for (const channel of CHANNELS) {
       const volume = this.#volumes[channel];
       const slowly = !this.#begun.has(channel) && channel !== "effects";
       channels[channel].gain.setTargetAtTime(gainOf(volume), context.currentTime, slowly ? 1.2 : 0.08);
-      if (volume === 0 || this.#begun.has(channel)) continue;
+      if (all * volume === 0 || this.#begun.has(channel)) continue;
       this.#begun.add(channel);
-      this.#begin(channel, channels[channel]);
+      this.#begin(channel, channel === "music" ? lute : channels[channel]);
     }
   }
 
@@ -138,7 +155,9 @@ export class Player {
     if (channel === "effects") {
       for (const versions of Object.values(EFFECTS)) for (const source of versions) void this.#load(source);
     } else if (channel === "fire") {
-      crackle(to, () => this.#audible("fire"));
+      void this.#load(FIRE).then((fire) => {
+        if (fire) burn(to, fire, () => this.#audible("fire"));
+      });
     } else if (channel === "ambience") {
       const gusts = new GainNode(to.context, { gain: 0.8 });
       gusts.connect(to);
@@ -205,7 +224,7 @@ export class Player {
   }
 
   #audible(channel: Channel): boolean {
-    return this.#volumes[channel] > 0 && this.#stage?.context.state === "running";
+    return this.#volumes.master * this.#volumes[channel] > 0 && this.#stage?.context.state === "running";
   }
 
   #every([least, more]: readonly [number, number], act: () => void): void {

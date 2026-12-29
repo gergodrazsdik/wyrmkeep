@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The page: the night sky, and the type. */
+/* The page and the type. The night behind it is in ui/Night.svelte. */
 @import "./fonts.css";
 @import "./tokens.css";
 
@@ -17,9 +17,6 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background:
-    radial-gradient(120% 40rem at 50% -8rem, #6a3576 0, #43215c 45%, transparent 100%) no-repeat,
-    linear-gradient(var(--night), var(--deep) 60rem) no-repeat var(--deep);
   color: var(--glow);
   font: 400 1.0625rem/1.45 var(--body);
 }

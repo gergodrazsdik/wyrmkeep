@@ -110,6 +110,8 @@ Use `just`; `just --list` describes every recipe.
 | `just marks` | Carves the cross and the dot, and makes the parchment again (`src/assets/marks/`), after a change to `art/marks.py` |
 | `just icons` | Draws the app icons and the link preview again (`public/`), after a change to `art/icons.ts` or to how the game looks |
 | `just sounds` | Makes the sounds again (`src/assets/sounds/`), after a change to `art/sounds.py`; needs ffmpeg |
+| `just fire` | Cuts the crackling fire out of its recording again, after a change to `art/fire.py`; needs ffmpeg |
+| `just night` | Paints the night behind the pages again (`src/assets/night/`), after a change to `art/night.ts` or `art/night/` |
 | `just prototype` | Rebuilds the prototype's page from its sources |
 | `just claude` | Starts Claude Code as the session `wyrmkeep` |
 

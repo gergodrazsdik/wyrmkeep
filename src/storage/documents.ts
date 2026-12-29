@@ -119,7 +119,9 @@ export interface Settings {
   readonly effects: boolean | null;
   /** Dots on the squares that dragons guard. */
   readonly dots: boolean;
-  /** Volumes, from 0 to 1. */
+  readonly muted: boolean;
+  /** Volumes, from 0 to 1. The master volume is over all the others. */
+  readonly masterVolume: number;
   readonly effectsVolume: number;
   readonly musicVolume: number;
   readonly ambienceVolume: number;
@@ -130,6 +132,8 @@ const DEFAULTS: Settings = {
   language: null,
   effects: null,
   dots: true,
+  muted: false,
+  masterVolume: 1,
   effectsVolume: 0.8,
   musicVolume: 0.5,
   ambienceVolume: 0.6,
@@ -149,6 +153,8 @@ export const SETTINGS: DocumentSpec<Settings> = {
     language: typeof f.language === "string" ? f.language : DEFAULTS.language,
     effects: typeof f.effects === "boolean" ? f.effects : DEFAULTS.effects,
     dots: typeof f.dots === "boolean" ? f.dots : DEFAULTS.dots,
+    muted: typeof f.muted === "boolean" ? f.muted : DEFAULTS.muted,
+    masterVolume: volume(f.masterVolume, DEFAULTS.masterVolume),
     effectsVolume: volume(f.effectsVolume, DEFAULTS.effectsVolume),
     musicVolume: volume(f.musicVolume, DEFAULTS.musicVolume),
     fireVolume: volume(f.fireVolume, DEFAULTS.fireVolume),

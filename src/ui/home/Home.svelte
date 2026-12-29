@@ -4,6 +4,7 @@
   import { savedGame } from "../../game/game.svelte";
   import { finalTime, liveStreak, today } from "../../game/scoring";
   import { fill } from "../../i18n/messages";
+  import Sound from "../components/Sound.svelte";
   import { docs } from "../docs";
   import Keep from "../Keep.svelte";
   import { living } from "../living.svelte";
@@ -55,14 +56,17 @@
             {m["nav.help"]}
           </button>
         </div>
-        <button
-          class="button"
-          onclick={() => {
-            router.open("settings");
-          }}
-        >
-          {m["nav.settings"]}
-        </button>
+        <div class="last">
+          <button
+            class="button"
+            onclick={() => {
+              router.open("settings");
+            }}
+          >
+            {m["nav.settings"]}
+          </button>
+          <Sound />
+        </div>
       </div>
     </Keep>
   </div>
@@ -79,6 +83,12 @@
   .hold {
     max-width: max(20rem, min(39rem, calc((100vh - 3.5rem) * 0.73)));
     margin: 0 auto;
+  }
+
+  .last {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.6rem;
   }
 
   .tagline {

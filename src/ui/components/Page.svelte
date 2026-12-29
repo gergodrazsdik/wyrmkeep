@@ -5,6 +5,7 @@
   import { prefs } from "../prefs.svelte";
   import { router } from "../router.svelte";
   import Icon from "./Icon.svelte";
+  import Sound from "./Sound.svelte";
 
   const { title, children }: { title: string; children: Snippet } = $props();
 </script>
@@ -21,6 +22,7 @@
       <Icon name="back" />
     </button>
     <h1>{title}</h1>
+    <Sound />
   </header>
   {@render children()}
 </main>
@@ -41,8 +43,10 @@
   }
 
   h1 {
+    flex: 1;
     margin: 0;
     font: 700 2.4rem/1 var(--title);
+    text-shadow: 0 2px 6px #0d0a2e;
   }
 
   h1:focus {

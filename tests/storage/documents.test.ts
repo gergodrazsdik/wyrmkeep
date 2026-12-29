@@ -73,11 +73,11 @@ describe("the settings", () => {
 
   it("keep the good ones when one is bad", () => {
     const { put, docs } = open();
-    const { effectsVolume, musicVolume, fireVolume } = docs.settings.read();
+    const { muted, masterVolume, effectsVolume, musicVolume, fireVolume } = docs.settings.read();
     put("settings", { language: "hu", dots: "no", effectsVolume: 7, ambienceVolume: 0.1 });
     expect(docs.settings.read()).toEqual({
       ...{ language: "hu", effects: null, dots: true },
-      ...{ effectsVolume, musicVolume, fireVolume, ambienceVolume: 0.1 },
+      ...{ muted, masterVolume, effectsVolume, musicVolume, fireVolume, ambienceVolume: 0.1 },
     });
   });
 });

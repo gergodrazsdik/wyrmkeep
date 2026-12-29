@@ -23,7 +23,8 @@ export function opening(): Path2D {
   return new Path2D("M56 249V199C89 125 188 90 300 90S511 125 544 199V249Z");
 }
 
-function moon(size: number): HTMLCanvasElement {
+/** The moon with its seas, soft at the rim. */
+export function moon(size: number): HTMLCanvasElement {
   const canvas = offscreen(size);
   const g = context(canvas);
   g.scale(canvas.width, canvas.width);

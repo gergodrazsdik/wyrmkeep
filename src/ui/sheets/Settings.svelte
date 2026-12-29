@@ -5,29 +5,16 @@
   import { fill, languages } from "../../i18n/messages";
   import Page from "../components/Page.svelte";
   import Share from "../components/Share.svelte";
+  import Volumes from "../components/Volumes.svelte";
   import { offline } from "../offline.svelte";
   import { prefs } from "../prefs.svelte";
   import { router } from "../router.svelte";
-  import { player } from "../sound";
 
   const m = $derived(prefs.m);
   /** After the version, once the game is stored: whether a newer one waits. */
   const status = $derived(
     offline.state === "ready" ? ` · ${m[offline.update ? "offline.updateWaiting" : "offline.upToDate"]}` : "",
   );
-
-  const VOLUMES = [
-    ["effects", "effectsVolume"],
-    ["music", "musicVolume"],
-    ["ambience", "ambienceVolume"],
-    ["fire", "fireVolume"],
-  ] as const;
-  const TITLES = {
-    effects: "settings.volumeEffects",
-    music: "settings.volumeMusic",
-    ambience: "settings.volumeAmbience",
-    fire: "settings.volumeFire",
-  } as const;
 </script>
 
 <Page title={m["nav.settings"]}>
@@ -74,26 +61,7 @@
 
   <section class="leaf" aria-labelledby="sound">
     <h2 id="sound">{m["settings.sound"]}</h2>
-    <div class="volumes">
-      {#each VOLUMES as [name, field] (name)}
-        <label for="volume-{name}">{m[TITLES[name]]}</label>
-        <input
-          id="volume-{name}"
-          type="range"
-          min="0"
-          max="1"
-          step="0.05"
-          value={prefs.volumes[name]}
-          aria-valuetext="{Math.round(prefs.volumes[name] * 100)}%"
-          oninput={(event) => {
-            prefs.change({ [field]: event.currentTarget.valueAsNumber });
-          }}
-          onchange={() => {
-            if (name === "effects") player.play("land");
-          }}
-        />
-      {/each}
-    </div>
+    <Volumes />
     <p class="quiet">{m["settings.music"]}</p>
   </section>
 
@@ -128,6 +96,9 @@
       <Share href="/" label={m["share.game"]} />
       <a class="button" href="https://github.com/gergodrazsdik/wyrmkeep" target="_blank" rel="noreferrer">
         {m["settings.source"]}
+      </a>
+      <a class="button" href="https://gergodrazsdik.com" target="_blank" rel="noreferrer">
+        {m["settings.author"]}
       </a>
     </div>
   </section>
@@ -177,20 +148,6 @@
   .links {
     display: grid;
     gap: 0.6rem;
-  }
-
-  .volumes {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 1rem;
-    align-items: center;
-  }
-
-  input[type="range"] {
-    width: 100%;
-    height: 2.75rem;
-    margin: 0;
-    accent-color: var(--wine);
   }
 
   input[type="checkbox"] {

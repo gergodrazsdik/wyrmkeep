@@ -162,3 +162,26 @@ test("a puzzle's link can be copied where there is nothing to share it with", as
   await expect(button(page, "Link copied")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-copied", page.url());
 });
+
+test("every screen has the sound button, which mutes and turns down", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Sound", exact: true });
+  for (const address of ["/scores", "/play?level=novice&seed=7", "/"]) {
+    await page.goto(address);
+    await expect(button).toBeVisible();
+  }
+  await button.click();
+  const mute = page.getByRole("button", { name: "Mute" });
+  await mute.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  expect(await violations(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(mute).toBeHidden();
+  await expect(button).toBeFocused();
+
+  await page.reload();
+  await button.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  // The master volume turns the sound on again.
+  await page.getByLabel("Master volume").fill("0.5");
+  await expect(mute).toHaveAttribute("aria-pressed", "false");
+});
