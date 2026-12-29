@@ -144,6 +144,16 @@ test("how to play has every twist", async ({ page }) => {
   await expect(button(page, "New game")).toBeVisible();
 });
 
+test("on a phone, how to play has its picture under the text", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await button(page, "How to play").click();
+  const text = await page.locator(".goal div").boundingBox();
+  const picture = await page.locator(".goal svg").boundingBox();
+  expect(text?.width).toBeGreaterThan(270);
+  expect(picture?.y).toBeGreaterThanOrEqual((text?.y ?? 0) + (text?.height ?? 0));
+});
+
 test("a puzzle's link can be copied where there is nothing to share it with", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { value: undefined });
@@ -208,4 +218,21 @@ test("the parchments fit a narrow phone", async ({ page }) => {
     });
     expect(right).toBeLessThanOrEqual(320 - 16);
   }
+});
+
+test.describe("in Hungarian, on a narrow phone", () => {
+  test.use({ locale: "hu-HU", viewport: { width: 320, height: 640 } });
+
+  test("no page is wider than the screen", async ({ page }) => {
+    await page.goto("/");
+    for (const name of ["Új játék", "Beállítások", "Legjobb idők", "Játékszabály"]) {
+      await page.getByRole("button", { name }).or(page.getByRole("link", { name })).first().click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+      const right = await page.locator("main *").evaluateAll((all) => {
+        return Math.max(...all.map((one) => one.getBoundingClientRect().right));
+      });
+      expect(right, name).toBeLessThanOrEqual(320 - 16);
+      await button(page, "Vissza").click();
+    }
+  });
 });

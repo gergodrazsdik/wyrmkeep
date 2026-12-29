@@ -87,6 +87,18 @@
     gap: 0.5rem;
   }
 
+  /* On a phone the picture goes under the text, so neither is squeezed. */
+  @media (width <= 30rem) {
+    .goal {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .goal svg {
+      width: min(100%, 14rem);
+      justify-self: center;
+    }
+  }
+
   rect {
     fill: #7a4fb0;
     stroke: var(--lead);
