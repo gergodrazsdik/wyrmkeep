@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0031, F-0008, Q-0002, MT-0002.
+Next free IDs: T-0031, F-0009, Q-0002, MT-0002.
 
 ## Now
 
@@ -82,6 +82,7 @@ Done when a solved puzzle shows in best times after a reload.
 - [x] F-0006 The owl and the far dragons couldn't be heard over the fire. Fixed 2026-12-29: they are louder, come more often and from different directions, the hum steps back for them, and the fire is 10% quieter, [#33](https://github.com/gergodrazsdik/wyrmkeep/pull/33)
 - [x] T-0030 Easier twists on the easier levels, with generator version 2. Links from version 1 no longer open; a game that was begun goes on. Done 2026-12-29, [#34](https://github.com/gergodrazsdik/wyrmkeep/pull/34)
 - [x] F-0007 The owl came too seldom, and the fire and the music were too loud beside the night. Fixed 2026-12-29: the owl is every other far call, the fire is 20% quieter and the music 25%, [#35](https://github.com/gergodrazsdik/wyrmkeep/pull/35)
+- [x] F-0008 Music, night sounds and fire weren't in balance with their sliders at the same place. Fixed 2026-12-29: the fire is 30% quieter and the music 20%, and the three sliders start at the same place, [#36](https://github.com/gergodrazsdik/wyrmkeep/pull/36)
 - [ ] T-0024 Release 1.0: what the maintainer's playtesting brings, and search engines allowed in
 
 ## Questions

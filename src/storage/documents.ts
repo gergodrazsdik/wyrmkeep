@@ -135,9 +135,10 @@ const DEFAULTS: Settings = {
   muted: false,
   masterVolume: 1,
   effectsVolume: 0.8,
-  musicVolume: 0.5,
+  // In balance when they are the same (src/audio/player.ts).
+  musicVolume: 0.6,
   ambienceVolume: 0.6,
-  fireVolume: 0.7,
+  fireVolume: 0.6,
 };
 
 const volume = (value: unknown, otherwise: number): number =>
