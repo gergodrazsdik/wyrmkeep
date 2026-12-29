@@ -4,7 +4,7 @@
 
 import { burn } from "./fire";
 import { Music, nextTune } from "./music";
-import { CALLS, EFFECTS, FIRE, HUMS, LOOP_START, WIND, type Effect, type Loop } from "./sounds";
+import { EFFECTS, FAR_DRAGONS, FIRE, HUMS, LOOP_START, OWL, WIND, type Effect, type Loop } from "./sounds";
 import { TUNES } from "./tunes";
 
 /** How loud each kind of sound is, from 0 to 1. */
@@ -36,8 +36,9 @@ const HUM_AHEAD = 3;
 const CALL_GAIN = 2;
 const HUM_UNDER_CALL = 0.5;
 const CALL_LASTS = 4;
-/** The crackle, against its recording. */
-const FIRE_GAIN = 0.81;
+/** The crackle against its recording, and the lute against its strings, so that the night is heard beside them. */
+const FIRE_GAIN = 0.52;
+const LUTE_GAIN = 0.56;
 /** The lute steps back when a puzzle is solved, for this many seconds. */
 const LUTE_UNDER_CHOIR = 0.08;
 const CHOIR = 4.2;
@@ -48,7 +49,13 @@ const REPEAT = 0.07;
 
 /** Loudness as the ear hears it: halfway on the slider sounds about half as loud. */
 const gainOf = (volume: number) => volume ** 2;
-const pickOf = (all: readonly string[]) => all[Math.floor(Math.random() * all.length)];
+
+/** The call after `last`: the owl every other time, and never the same dragon twice in a row. */
+export function nextCall(last: { owl: boolean; dragon: number }, random: () => number): typeof last {
+  if (!last.owl) return { owl: true, dragon: last.dragon };
+  const step = 1 + Math.floor(random() * (FAR_DRAGONS.length - 1));
+  return { owl: false, dragon: (last.dragon + step) % FAR_DRAGONS.length };
+}
 
 /** Where a far call comes from: -1 is all the way left, 1 all the way right, and never straight ahead. */
 export const directionOf = (random: () => number): number => (random() < 0.5 ? -1 : 1) * (0.3 + random() * 0.65);
@@ -111,7 +118,7 @@ export class Player {
       fire: channel(0),
     };
     const lute = new GainNode(context);
-    lute.connect(channels.music);
+    lute.connect(new GainNode(context, { gain: LUTE_GAIN })).connect(channels.music);
     this.#stage = { context, master, lute, channels };
     this.#follow(this.#stage);
   }
@@ -186,9 +193,12 @@ export class Player {
       this.#hum(under);
       const calls = new GainNode(to.context, { gain: CALL_GAIN });
       calls.connect(to);
+      let call = { owl: Math.random() < 0.5, dragon: 0 };
       this.#every(CALL, () => {
-        const source = pickOf(CALLS);
-        if (!source || !this.#audible("ambience")) return;
+        if (!this.#audible("ambience")) return;
+        call = nextCall(call, Math.random);
+        const source = call.owl ? OWL : FAR_DRAGONS[call.dragon];
+        if (!source) return;
         const from = new StereoPannerNode(to.context, { pan: directionOf(Math.random) });
         from.connect(calls);
         void this.#start(source, from);
