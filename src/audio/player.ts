@@ -26,8 +26,9 @@ const CHANNELS = ["effects", "music", "ambience", "fire"] as const satisfies rea
 /** Seconds between far calls, and between the hum's harmonies: at least, and up to this many more. */
 const CALL = [25, 45] as const;
 const HARMONY = [10, 5] as const;
-/** Seconds between changes of the wind's strength, so its gusts don't come back in the same order. */
-const GUST = [4, 8] as const;
+/** Seconds between changes of the wind's strength. Half the time it is so weak that a gust passes almost unheard. */
+const GUST = [10, 12] as const;
+const CALM_AIR = 0.3;
 /** The hum steps back while the lute plays, and gets there this many seconds before it. */
 const HUM_UNDER_TUNE = 0.3;
 const HUM_AHEAD = 3;
@@ -159,11 +160,15 @@ export class Player {
         if (fire) burn(to, fire, () => this.#audible("fire"));
       });
     } else if (channel === "ambience") {
-      const gusts = new GainNode(to.context, { gain: 0.8 });
+      const gusts = new GainNode(to.context, { gain: CALM_AIR });
       gusts.connect(to);
       void this.#loop(WIND, gusts);
       this.#every(GUST, () => {
-        gusts.gain.setTargetAtTime(0.45 + Math.random() * 0.55, to.context.currentTime, 1.5);
+        gusts.gain.setTargetAtTime(
+          Math.random() < 0.5 ? CALM_AIR : 0.6 + Math.random() * 0.4,
+          to.context.currentTime,
+          2.5,
+        );
       });
       this.#hum(to);
       this.#every(CALL, () => {
