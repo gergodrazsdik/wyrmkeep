@@ -18,6 +18,7 @@ It should look made, not drawn: stone, wood, smoke and light with depth, and nev
 - **The dragon** has a soft, diffused glow and a blurred shadow.
 - **The header** has a real 3D dragon, a detailed castle whose windows rarely go dark, and a soft-edged moon.
 - **Twists** are things in the scene: iron lanterns with a cone of light, a gothic tombstone for a runestone, a dark crowned smoke wraith, creeping fog, and portals as a purple and blue swirl with a deep centre.
+- **A game's twists introduce themselves:** their emblems, on big wax seals, pop up over the board in smoke, stay a moment, then spin away in more smoke. The first move sends them off.
 - **Particles** carry fire, smoke, embers and fog. They respect reduced motion and the setting that turns effects off.
 
 ## Screens

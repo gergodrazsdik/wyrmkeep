@@ -216,3 +216,30 @@ test("the arrow keys find the board by themselves", async ({ page }) => {
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByLabel("Music")).toBeFocused();
 });
+
+test("a new game's twists show their emblems, which leave at the first move", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/play?p=1v");
+  await expect(page.getByText("0 of 8 dragons placed · Dragonfire")).toBeVisible();
+  const over = page.locator(".stage canvas.over");
+  await expect(over).toBeAttached();
+  /** How much of the canvas's middle is covered: the emblem is there, or only a stray ember. */
+  const covered = () =>
+    over.evaluate((canvas: HTMLCanvasElement) => {
+      const side = Math.round(canvas.width * 0.1);
+      const from = Math.round(canvas.width * 0.45);
+      const pixels = canvas.getContext("2d")?.getImageData(from, from, side, side).data ?? [];
+      return pixels.filter((value, i) => i % 4 === 3 && value > 250).length / (side * side);
+    });
+  await page.clock.runFor(1500);
+  expect(await covered()).toBe(1);
+  await page.locator("[data-square]").first().click();
+  await page.clock.runFor(2500);
+  expect(await covered()).toBeLessThan(0.05);
+  // Once for each game: not again after a pause.
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Resume" }).click();
+  await page.clock.runFor(1500);
+  expect(await covered()).toBeLessThan(0.05);
+});
