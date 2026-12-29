@@ -338,14 +338,14 @@ def looped(make, length: float, overlap: float = 4.0) -> np.ndarray:
 
 
 def wind(length: float) -> np.ndarray:
-    """Wind around the towers, in gusts: the harder it blows, the higher it sings."""
+    """Wind around the towers, with a gust now and then: the harder it blows, the higher it sings."""
     t = seconds(length)
     gusts = np.zeros_like(t)
     at = 0.6
     while at < length:
         rise, fall, force = rng.uniform(0.9, 1.8), rng.uniform(2.0, 3.6), rng.uniform(0.45, 1)
         gusts = np.maximum(gusts, force * swell(t - at, rise, 0.3, fall) * (t >= at))
-        at += rise + fall * rng.uniform(0.7, 1.3) + rng.uniform(0, 1.5)
+        at += rise + fall + rng.uniform(5, 8)
     force = np.clip(0.16 + 0.84 * gusts, 0, 1) * wander(length, 1.6, 0.85, 1)
     middle = 230 + 390 * force * wander(length, 0.6, 0.85, 1.1)
 
@@ -365,8 +365,14 @@ HARMONIES = {
 }
 
 
+# The octaves in which the hum sings for a phone's speaker, in hertz, and how loudly.
+PHONE = (280, 720)
+SINGING = 0.42
+
+
 def hum(length: float, chord) -> np.ndarray:
-    """A low hum that opens and closes."""
+    """A low hum that opens and closes. A phone's speaker leaves out its low notes, so the same notes
+    sing softly in the octaves that a phone does play."""
     t = seconds(length)
     out = np.zeros_like(t)
     for pitch, loud in chord:
@@ -374,6 +380,13 @@ def hum(length: float, chord) -> np.ndarray:
         for cents in (-6, 0, 5):
             phase = 2 * np.pi * pitch * 2 ** (cents / 1200) * t + rng.uniform(0, 6)
             out += loud * breathing * (np.sin(phase) + 0.22 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase)) / 3
+        for octave in (2, 4, 8):
+            if not PHONE[0] <= pitch * octave <= PHONE[1]:
+                continue
+            singing = wander(length, 0.3, 0.3, 1)
+            for cents in (-5, 4):
+                phase = 2 * np.pi * pitch * octave * 2 ** (cents / 1200) * t + rng.uniform(0, 6)
+                out += SINGING * loud * singing * np.sin(phase) / 2
     return out
 
 

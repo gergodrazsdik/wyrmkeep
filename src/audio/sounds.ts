@@ -50,9 +50,9 @@ export const LOOP_START = 0.1;
 
 /** Passages of it follow one another (fire.ts). */
 export const FIRE: string = fire;
-export const WIND: Loop = { source: wind, volume: 1, length: 23 };
+export const WIND: Loop = { source: wind, volume: 0.4, length: 23 };
 /** The hum's harmonies, in the order they follow one another: D minor, B flat, G minor, C. */
-export const HUMS: readonly Loop[] = [hum1, hum2, hum4, hum3].map((source) => ({ source, volume: 0.5, length: 12 }));
+export const HUMS: readonly Loop[] = [hum1, hum2, hum4, hum3].map((source) => ({ source, volume: 0.8, length: 12 }));
 
 /** Sounds that come from far away now and then: a creature of the night, and dragons. */
 export const CALLS: readonly string[] = [owl, far1, far2, far3];
